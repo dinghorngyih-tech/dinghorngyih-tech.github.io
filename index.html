@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>專案公告板</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="board-title" class="board-title">專案公告板</h1>
+          <p id="board-subtitle" class="board-subtitle">重要通知、版本更新與活動資訊集中處</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span id="last-updated-badge" class="meta-pill" title="最後更新日期"></span>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深色或淺色模式" title="切換主題">
+          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="toolbar" aria-label="搜尋與篩選">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="搜尋公告標題、內文或標籤..."
+          autocomplete="off"
+          aria-label="搜尋公告"
+        />
+      </div>
+
+      <div id="category-filters" class="filter-pills" role="group" aria-label="依分類篩選"></div>
+    </section>
+
+    <div id="status-bar" class="status-bar" aria-live="polite"></div>
+
+    <section id="pinned-section" class="board-section hidden" aria-label="置頂公告">
+      <div class="section-heading">
+        <span class="pin-dot" aria-hidden="true"></span>
+        <h2>置頂公告</h2>
+      </div>
+      <div id="pinned-list" class="cards-grid"></div>
+    </section>
+
+    <section id="regular-section" class="board-section" aria-label="最新公告">
+      <div class="section-heading">
+        <h2>所有公告</h2>
+      </div>
+      <div id="regular-list" class="cards-grid"></div>
+    </section>
+
+    <div id="empty-state" class="empty-state hidden">
+      <p class="empty-title">找不到符合條件的公告</p>
+      <p class="empty-desc">請試著更換搜尋關鍵字或切換分類標籤。</p>
+      <button id="reset-filters-btn" class="btn-secondary" type="button">重設篩選條件</button>
+    </div>
+
+    <div id="error-state" class="empty-state hidden">
+      <p class="empty-title">無法載入公告資料</p>
+      <p id="error-detail" class="empty-desc">請確認透過 HTTP 伺服器或 GitHub Pages 開啟本網頁，並檢查 announcements.json 格式是否正確。</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>由靜態公告板驅動 · 可直接部署於 GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- 公告詳情彈窗 -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-meta-top">
+          <span id="modal-category" class="badge"></span>
+          <span id="modal-pinned" class="badge badge-pin hidden">置頂</span>
+        </div>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="關閉視窗">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <h2 id="modal-title" class="modal-title"></h2>
+
+      <div class="modal-submeta">
+        <span id="modal-date"></span>
+        <span>·</span>
+        <span id="modal-author"></span>
+      </div>
+
+      <div id="modal-body" class="modal-body"></div>
+
+      <div id="modal-tags" class="card-tags"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
