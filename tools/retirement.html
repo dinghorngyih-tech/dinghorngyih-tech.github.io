@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>退休金提領模擬器 - 溫暖洋流版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-sand: #F6F3EC;
+      --card-ivory: #FDFBF7;
+      --ocean-teal: #246A73;
+      --ocean-light: #E3F0F1;
+      --coral-warm: #D96B43;
+      --amber-gold: #D4A359;
+      --text-dark: #2C3531;
+      --text-muted: #6B726E;
+    }
+
+    body {
+      background-color: #E8E2D5;
+      color: var(--text-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", Roboto, "Helvetica Neue", Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background-color: var(--bg-sand);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(44, 53, 49, 0.12);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #E2DDD2;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--coral-warm);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(217, 107, 67, 0.45);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- 1. 頂部極簡導航列 -->
+  <header class="flex items-center justify-between px-4 py-3 bg-[#FDFBF7] border-b border-[#EAE4D7] shrink-0">
+    <button onclick="resetDefaults()" class="text-[#246A73] p-1 rounded-lg active:bg-[#E3F0F1]" title="重置預設值" aria-label="重置預設值">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+      </svg>
+    </button>
+    <h1 class="text-base font-bold tracking-wide text-[#2C3531]">退休金提領模擬器</h1>
+    <button onclick="shareResult()" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full bg-[#F2ECE1] text-[#2C3531] active:scale-95 transition">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+      </svg>
+      分享
+    </button>
+  </header>
+
+  <!-- 2. 釘選視覺區 (Sticky Top: KPI 橫幅 + 資產走勢圖) -->
+  <section class="px-3 pt-2.5 pb-2 bg-[#F6F3EC] shrink-0 border-b border-[#E5DEC9]">
+    <div class="grid grid-cols-2 gap-2 bg-[#FDFBF7] p-2.5 rounded-2xl border border-[#EAE4D7] shadow-sm mb-2">
+      <div class="flex flex-col items-center justify-center border-r border-[#EAE4D7] pr-2">
+        <div class="flex items-center gap-1.5">
+          <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-[#246A73]"></span>
+          <span class="text-xs font-bold text-[#246A73]">計畫成功率 <span id="kpiSuccessRate" class="text-base">--%</span></span>
+        </div>
+        <span class="text-[10px] text-[#6B726E] mt-0.5">(1,000次市場波動模擬)</span>
+      </div>
+      <div class="flex flex-col items-center justify-center pl-2">
+        <div class="text-xs font-medium text-[#6B726E]">退休資產 <span id="kpiRetireAsset" class="text-base font-bold text-[#2C3531]">-- 萬</span></div>
+        <span class="text-[10px] text-[#6B726E] mt-0.5">預估累積實質購買力</span>
+      </div>
+    </div>
+
+    <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-bold text-[#2C3531]">資產走勢圖 (實質購買力)</span>
+        <div class="flex items-center gap-2 text-[10px]">
+          <span class="flex items-center gap-1 text-[#D4A359] font-medium">● 牛市</span>
+          <span class="flex items-center gap-1 text-[#246A73] font-medium">● 一般</span>
+          <span class="flex items-center gap-1 text-[#D96B43] font-medium">● 股災</span>
+        </div>
+      </div>
+      <div class="relative h-36 w-full">
+        <canvas id="wealthChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 分頁切換列 (Tabs) -->
+  <nav class="grid grid-cols-3 bg-[#EFECE4] p-1 mx-3 mt-2 rounded-xl shrink-0 text-xs font-bold">
+    <button id="tabBtn-params" onclick="switchTab('params')" class="py-1.5 rounded-lg bg-[#246A73] text-white shadow-sm transition">
+      參數調整
+    </button>
+    <button id="tabBtn-cashflow" onclick="switchTab('cashflow')" class="py-1.5 rounded-lg text-[#6B726E] transition">
+      現金流分析
+    </button>
+    <button id="tabBtn-diagnosis" onclick="switchTab('diagnosis')" class="py-1.5 rounded-lg text-[#6B726E] transition">
+      系統診斷
+    </button>
+  </nav>
+
+  <!-- 4. 下半部可捲動控制與內容區 -->
+  <main class="flex-1 overflow-y-auto no-scrollbar px-3 py-2.5 space-y-2.5">
+
+    <!-- Tab 1: 參數調整滑桿 -->
+    <div id="tab-params" class="space-y-2.5 pb-6">
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-[#2C3531]">1. 目前年齡</label>
+          <div class="flex items-center gap-1">
+            <span id="val-currentAge" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">35</span>
+            <span class="text-xs text-[#6B726E]">歲</span>
+          </div>
+        </div>
+        <input type="range" id="input-currentAge" min="20" max="65" step="1" value="35" oninput="handleInput()">
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-[#2C3531]">2. 預計退休年齡</label>
+          <div class="flex items-center gap-1">
+            <span id="val-retireAge" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">60</span>
+            <span class="text-xs text-[#6B726E]">歲</span>
+          </div>
+        </div>
+        <input type="range" id="input-retireAge" min="40" max="75" step="1" value="60" oninput="handleInput()">
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-[#2C3531]">3. 目前已存本金</label>
+          <div class="flex items-center gap-1">
+            <span id="val-initialPrincipal" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">200</span>
+            <span class="text-xs text-[#6B726E]">萬</span>
+          </div>
+        </div>
+        <input type="range" id="input-initialPrincipal" min="0" max="3000" step="50" value="200" oninput="handleInput()">
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-[#2C3531]">4. 退休前每月投入</label>
+          <div class="flex items-center gap-1">
+            <span id="val-monthlySave" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">2.5</span>
+            <span class="text-xs text-[#6B726E]">萬</span>
+          </div>
+        </div>
+        <input type="range" id="input-monthlySave" min="0" max="15" step="0.5" value="2.5" oninput="handleInput()">
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
+        <div class="flex justify-between items-center mb-2">
+          <label class="text-xs font-bold text-[#2C3531]">5. 退休後每月花費</label>
+          <div class="flex items-center gap-1">
+            <span id="val-monthlySpend" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">5.0</span>
+            <span class="text-xs text-[#6B726E]">萬</span>
+          </div>
+        </div>
+        <input type="range" id="input-monthlySpend" min="2" max="20" step="0.5" value="5.0" oninput="handleInput()">
+      </div>
+
+      <!-- 進階設定折疊區 -->
+      <details class="bg-[#FDFBF7] rounded-2xl border border-[#EAE4D7] shadow-sm overflow-hidden">
+        <summary class="p-3 text-xs font-bold text-[#246A73] cursor-pointer select-none flex justify-between items-center">
+          <span>⚙️ 進階設定：勞保勞退 / 報酬與通膨</span>
+          <span class="text-[10px] text-[#6B726E]">點擊展開 ▼</span>
+        </summary>
+        <div class="p-3 pt-2 space-y-3 border-t border-[#F0EBE1]">
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6B726E]">65歲起每月固定年金 (勞保/勞退)</span>
+              <span class="font-bold"><span id="val-pension">1.8</span> 萬</span>
+            </div>
+            <input type="range" id="input-pension" min="0" max="6" step="0.2" value="1.8" oninput="handleInput()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6B726E]">實質年化報酬率 (已扣除通膨)</span>
+              <span class="font-bold"><span id="val-realReturn">5.0</span> %</span>
+            </div>
+            <input type="range" id="input-realReturn" min="1" max="9" step="0.5" value="5.0" oninput="handleInput()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6B726E]">市場波動度 (年化標準差)</span>
+              <span class="font-bold"><span id="val-volatility">14</span> %</span>
+            </div>
+            <input type="range" id="input-volatility" min="5" max="25" step="1" value="14" oninput="handleInput()">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-[#6B726E]">模擬終點年齡 (預期壽命)</span>
+              <span class="font-bold"><span id="val-lifeExpectancy">90</span> 歲</span>
+            </div>
+            <input type="range" id="input-lifeExpectancy" min="80" max="100" step="1" value="90" oninput="handleInput()">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Tab 2: 現金流分析 -->
+    <div id="tab-cashflow" class="hidden space-y-2.5 pb-6">
+      <div class="bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#EAE4D7] shadow-sm space-y-2">
+        <h2 class="text-xs font-bold text-[#246A73]">退休前後年度現金流</h2>
+        <div class="flex justify-between text-xs py-1.5 border-b border-[#F0EBE1]">
+          <span class="text-[#6B726E]">退休前每年投入本金</span>
+          <span id="cf-annualSave" class="font-bold text-[#246A73]">30 萬 / 年</span>
+        </div>
+        <div class="flex justify-between text-xs py-1.5 border-b border-[#F0EBE1]">
+          <span class="text-[#6B726E]">退休後每年總生活費</span>
+          <span id="cf-annualSpend" class="font-bold text-[#2C3531]">60 萬 / 年</span>
+        </div>
+        <div class="flex justify-between text-xs py-1.5 border-b border-[#F0EBE1]">
+          <span class="text-[#6B726E]">65歲起勞保勞退年金</span>
+          <span id="cf-annualPension" class="font-bold text-[#D4A359]">21.6 萬 / 年</span>
+        </div>
+        <div class="flex justify-between text-xs py-1.5">
+          <span class="text-[#6B726E]">65歲後每年需自籌提領</span>
+          <span id="cf-netWithdraw" class="font-bold text-[#D96B43]">38.4 萬 / 年</span>
+        </div>
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#EAE4D7] shadow-sm space-y-2">
+        <h2 class="text-xs font-bold text-[#2C3531]">4% 安全提領法則參考</h2>
+        <div class="flex justify-between text-xs py-1">
+          <span class="text-[#6B726E]">退休首年資產實質提領率</span>
+          <span id="cf-withdrawRate" class="font-bold text-[#246A73]">-- %</span>
+        </div>
+        <p id="cf-ruleHint" class="text-[11px] text-[#6B726E] leading-relaxed"></p>
+      </div>
+    </div>
+
+    <!-- Tab 3: 系統診斷 -->
+    <div id="tab-diagnosis" class="hidden space-y-2.5 pb-6">
+      <div class="bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#EAE4D7] shadow-sm space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-[#2C3531]">退休計畫健康度診斷</h2>
+          <span id="diag-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0F1] text-[#246A73]">穩健</span>
+        </div>
+        <p id="diag-summary" class="text-xs text-[#2C3531] leading-relaxed"></p>
+      </div>
+
+      <div class="bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#EAE4D7] shadow-sm space-y-2">
+        <h2 class="text-xs font-bold text-[#246A73]">💡 具體調整建議</h2>
+        <ul id="diag-tips" class="text-xs text-[#6B726E] space-y-1.5 list-disc pl-4"></ul>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- 分享提示 Toast -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-[#2C3531] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+  已複製試算連結！
+</div>
+
+<script>
+  const DEFAULTS = {
+    currentAge: 35,
+    retireAge: 60,
+    initialPrincipal: 200,
+    monthlySave: 2.5,
+    monthlySpend: 5.0,
+    pension: 1.8,
+    realReturn: 5.0,
+    volatility: 14,
+    lifeExpectancy: 90,
+  };
+
+  let chartInstance = null;
+
+  function getParams() {
+    return {
+      currentAge: Number(document.getElementById("input-currentAge").value),
+      retireAge: Number(document.getElementById("input-retireAge").value),
+      initialPrincipal: Number(document.getElementById("input-initialPrincipal").value),
+      monthlySave: Number(document.getElementById("input-monthlySave").value),
+      monthlySpend: Number(document.getElementById("input-monthlySpend").value),
+      pension: Number(document.getElementById("input-pension").value),
+      realReturn: Number(document.getElementById("input-realReturn").value),
+      volatility: Number(document.getElementById("input-volatility").value),
+      lifeExpectancy: Number(document.getElementById("input-lifeExpectancy").value),
+    };
+  }
+
+  function formatWan(num) {
+    return Math.round(num).toLocaleString("zh-TW") + " 萬";
+  }
+
+  function randNormal() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function runMonteCarlo(p) {
+    const runs = 1000;
+    const years = Math.max(2, p.lifeExpectancy - p.currentAge);
+    const ages = [];
+    for (let y = 0; y <= years; y++) ages.push(p.currentAge + y);
+
+    const pathsByYear = Array.from({ length: years + 1 }, () => new Float64Array(runs));
+    const mu = p.realReturn / 100;
+    const sigma = p.volatility / 100;
+    let successCount = 0;
+
+    for (let r = 0; r < runs; r++) {
+      let wealth = p.initialPrincipal;
+      pathsByYear[0][r] = wealth;
+      for (let y = 1; y <= years; y++) {
+        const age = p.currentAge + y;
+        const ret = mu + sigma * randNormal();
+        if (age <= p.retireAge) {
+          wealth = Math.max(0, wealth * (1 + ret) + p.monthlySave * 12);
+        } else {
+          const annualPension = age >= 65 ? p.pension * 12 : 0;
+          const netOut = Math.max(0, p.monthlySpend * 12 - annualPension);
+          wealth = wealth > 0 ? Math.max(0, wealth * (1 + ret) - netOut) : 0;
+        }
+        pathsByYear[y][r] = wealth;
+      }
+      if (wealth > 0) successCount++;
+    }
+
+    const p10 = [], p50 = [], p90 = [];
+    for (let y = 0; y <= years; y++) {
+      const sorted = Float64Array.from(pathsByYear[y]).sort();
+      p10.push(sorted[Math.floor(runs * 0.1)]);
+      p50.push(sorted[Math.floor(runs * 0.5)]);
+      p90.push(sorted[Math.floor(runs * 0.9)]);
+    }
+
+    const retireIdx = Math.min(years, Math.max(0, p.retireAge - p.currentAge));
+    return {
+      ages,
+      p10,
+      p50,
+      p90,
+      successRate: Math.round((successCount / runs) * 100),
+      retireAsset: p50[retireIdx],
+      endMedian: p50[years],
+    };
+  }
+
+  function updateChart(res) {
+    const ctx = document.getElementById("wealthChart").getContext("2d");
+    if (chartInstance) {
+      chartInstance.data.labels = res.ages.map((a) => `${a}歲`);
+      chartInstance.data.datasets[0].data = res.p90;
+      chartInstance.data.datasets[1].data = res.p50;
+      chartInstance.data.datasets[2].data = res.p10;
+      chartInstance.update("none");
+      return;
+    }
+
+    chartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: res.ages.map((a) => `${a}歲`),
+        datasets: [
+          {
+            label: "牛市 (P90)",
+            data: res.p90,
+            borderColor: "#D4A359",
+            borderWidth: 2,
+            borderDash: [4, 3],
+            pointRadius: 0,
+            tension: 0.3,
+          },
+          {
+            label: "一般 (P50)",
+            data: res.p50,
+            borderColor: "#246A73",
+            backgroundColor: "rgba(36, 106, 115, 0.1)",
+            borderWidth: 2.5,
+            fill: true,
+            pointRadius: 0,
+            tension: 0.3,
+          },
+          {
+            label: "股災 (P10)",
+            data: res.p10,
+            borderColor: "#D96B43",
+            borderWidth: 2,
+            pointRadius: 0,
+            tension: 0.3,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: "index", intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (c) => `${c.dataset.label}: ${Math.round(c.parsed.y).toLocaleString("zh-TW")} 萬`,
+            },
+          },
+        },
+        scales: {
+          x: {
+            ticks: { maxTicksLimit: 6, font: { size: 10 }, color: "#6B726E" },
+            grid: { display: false },
+          },
+          y: {
+            ticks: {
+              maxTicksLimit: 4,
+              font: { size: 10 },
+              color: "#6B726E",
+              callback: (v) => `${Math.round(v)}萬`,
+            },
+            grid: { color: "#EFECE4" },
+          },
+        },
+      },
+    });
+  }
+
+  function updateAnalysis(p, res) {
+    // KPI
+    const rateEl = document.getElementById("kpiSuccessRate");
+    const dotEl = document.getElementById("statusDot");
+    rateEl.textContent = `${res.successRate}%`;
+    document.getElementById("kpiRetireAsset").textContent = formatWan(res.retireAsset);
+
+    if (res.successRate >= 80) {
+      dotEl.style.backgroundColor = "#246A73";
+    } else if (res.successRate >= 60) {
+      dotEl.style.backgroundColor = "#D4A359";
+    } else {
+      dotEl.style.backgroundColor = "#D96B43";
+    }
+
+    // Cashflow
+    const annualSave = p.monthlySave * 12;
+    const annualSpend = p.monthlySpend * 12;
+    const annualPension = p.pension * 12;
+    const netAfter65 = Math.max(0, annualSpend - annualPension);
+    const firstYearOut = p.retireAge >= 65 ? netAfter65 : annualSpend;
+    const wr = res.retireAsset > 0 ? ((firstYearOut / res.retireAsset) * 100).toFixed(1) : "∞";
+
+    document.getElementById("cf-annualSave").textContent = `${annualSave.toFixed(1)} 萬 / 年`;
+    document.getElementById("cf-annualSpend").textContent = `${annualSpend.toFixed(1)} 萬 / 年`;
+    document.getElementById("cf-annualPension").textContent = `${annualPension.toFixed(1)} 萬 / 年`;
+    document.getElementById("cf-netWithdraw").textContent = `${netAfter65.toFixed(1)} 萬 / 年`;
+    document.getElementById("cf-withdrawRate").textContent = `${wr} %`;
+
+    const ruleHint = document.getElementById("cf-ruleHint");
+    if (wr !== "∞" && Number(wr) <= 4.0) {
+      ruleHint.textContent = `你的退休首年提領率為 ${wr}%，低於經典的 4% 安全提領門檻，資產在長壽與市場波動下相當有餘裕。`;
+    } else {
+      ruleHint.textContent = `你的退休首年提領率為 ${wr}%，高於 4% 安全提領參考線，若遇到退休初期連續空頭（報酬順序風險），資產耗盡速度會加快。`;
+    }
+
+    // Diagnosis
+    const badge = document.getElementById("diag-badge");
+    const summary = document.getElementById("diag-summary");
+    const tips = document.getElementById("diag-tips");
+    tips.innerHTML = "";
+
+    if (res.successRate >= 85) {
+      badge.textContent = "相當穩健";
+      badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0F1] text-[#246A73]";
+      summary.textContent = `在 1,000 次模擬中，有 ${res.successRate}% 的情境能順利支撐到 ${p.lifeExpectancy} 歲，一般情境下期末仍留有約 ${formatWan(res.endMedian)}。`;
+      tips.innerHTML = "<li>目前計畫相當健康，可維持紀律投入並定期檢視資產配置。</li><li>若希望更早退休，可試著把「預計退休年齡」往左拉 1～2 歲測試看看。</li>";
+    } else if (res.successRate >= 65) {
+      badge.textContent = "尚可但需留意";
+      badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]";
+      summary.textContent = `成功機率為 ${res.successRate}%。多數情況下沒問題，但若遇到市場長期低迷或早年股災，仍有約 ${100 - res.successRate}% 機率提早花完。`;
+      tips.innerHTML = "<li>建議保留 1～2 年生活費作為現金緩衝，避免在股災時被迫賣股。</li><li>試著微調每月花費減少 0.5 萬，或延後 1～2 年退休，成功率通常會顯著提升。</li>";
+    } else {
+      badge.textContent = "風險偏高";
+      badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626]";
+      summary.textContent = `目前模擬成功率僅 ${res.successRate}%，代表退休後提領速度過快或累積時間不足，建議調整參數強化安全邊際。`;
+      tips.innerHTML = "<li>增加「退休前每月投入」或適度延後「預計退休年齡」。</li><li>檢視「退休後每月花費」，將基本生活費與彈性旅遊支出分開規劃。</li><li>確認是否已將 65 歲起的勞保／勞退年金納入進階設定。</li>";
+    }
+  }
+
+  function handleInput() {
+    const ageEl = document.getElementById("input-currentAge");
+    const retEl = document.getElementById("input-retireAge");
+    if (Number(retEl.value) <= Number(ageEl.value)) {
+      retEl.value = Math.min(75, Number(ageEl.value) + 1);
+    }
+
+    const p = getParams();
+    for (const [k, v] of Object.entries(p)) {
+      document.getElementById(`val-${k}`).textContent = v;
+    }
+
+    const res = runMonteCarlo(p);
+    updateChart(res);
+    updateAnalysis(p, res);
+  }
+
+  function switchTab(tab) {
+    ["params", "cashflow", "diagnosis"].forEach((t) => {
+      document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      const btn = document.getElementById(`tabBtn-${t}`);
+      if (t === tab) {
+        btn.className = "py-1.5 rounded-lg bg-[#246A73] text-white shadow-sm transition";
+      } else {
+        btn.className = "py-1.5 rounded-lg text-[#6B726E] transition";
+      }
+    });
+  }
+
+  function resetDefaults() {
+    for (const [k, v] of Object.entries(DEFAULTS)) {
+      document.getElementById(`input-${k}`).value = v;
+    }
+    handleInput();
+  }
+
+  function shareResult() {
+    const p = getParams();
+    const qs = new URLSearchParams(p).toString();
+    const url = `${window.location.origin}${window.location.pathname}?${qs}`;
+    navigator.clipboard?.writeText(url).catch(() => {});
+    const toast = document.getElementById("toast");
+    toast.style.opacity = "1";
+    setTimeout(() => { toast.style.opacity = "0"; }, 2000);
+  }
+
+  // Init from URL query params if present
+  (function init() {
+    const qs = new URLSearchParams(window.location.search);
+    for (const k of Object.keys(DEFAULTS)) {
+      if (qs.has(k)) {
+        const el = document.getElementById(`input-${k}`);
+        if (el) el.value = qs.get(k);
+      }
+    }
+    handleInput();
+  })();
+</script>
+</body>
+</html>
