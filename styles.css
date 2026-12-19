@@ -551,19 +551,85 @@ body {
 }
 
 @media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+
   .header-inner {
-    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .brand {
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .brand-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .board-title {
+    font-size: 1.125rem;
+  }
+
+  .board-subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
   }
 
   .meta-pill {
     display: none;
   }
 
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .main-content {
+    padding-top: 20px;
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+
+  #search-input {
+    font-size: 1rem;
+    padding: 12px 14px 12px 40px;
+  }
+
+  .filter-pill {
+    min-height: 38px;
+    padding: 7px 14px;
+    font-size: 0.875rem;
+  }
+
   .cards-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
+  .modal-backdrop {
+    padding: 12px;
+    align-items: flex-end;
   }
 
   .modal-card {
-    padding: 20px;
+    padding: 20px 18px calc(22px + env(safe-area-inset-bottom));
+    max-height: 88dvh;
+    border-radius: 18px;
+  }
+
+  .modal-title {
+    font-size: 1.2rem;
   }
 }
