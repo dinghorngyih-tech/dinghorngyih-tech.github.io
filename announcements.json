@@ -4,6 +4,21 @@
   "lastUpdated": "2026-12-19",
   "announcements": [
     {
+      "id": "ann-005",
+      "title": "Antigravity 製作的新接龍遊戲上線！歡迎試玩",
+      "category": "作品分享",
+      "pinned": true,
+      "date": "2026-12-19",
+      "author": "管理員",
+      "tags": ["新接龍", "Antigravity", "免費試玩"],
+      "summary": "這是我用 Antigravity 製作的新接龍！點選網址就可以玩，使用人數沒有限制，而且紀錄各自獨立，歡迎大家試玩看看。",
+      "content": [
+        "這是我用 **Antigravity** 製作的新接龍小遊戲，歡迎大家試玩看看！",
+        "- **遊玩網址**：[https://my-freecell-2026.pages.dev/](https://my-freecell-2026.pages.dev/)",
+        "- **使用說明**：點選網址就可以直接玩，使用人數沒有限制，而且每個人的遊戲紀錄各自獨立，不用擔心互相影響。"
+      ]
+    },
+    {
       "id": "ann-001",
       "title": "歡迎使用全新靜態公告板！",
       "category": "重要通知",
