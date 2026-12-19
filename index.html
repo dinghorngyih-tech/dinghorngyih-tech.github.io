@@ -181,7 +181,10 @@
       <!-- 方式 1：通關密語解鎖 -->
       <form id="passcode-form" class="auth-form" style="margin-bottom:14px;">
         <div style="display:flex;gap:8px;">
-          <input id="passcode-input" class="auth-input" type="password" required placeholder="🔑 輸入通關密語..." style="flex:1;" />
+          <div style="position:relative;flex:1;display:flex;align-items:center;">
+            <input id="passcode-input" class="auth-input" type="password" required placeholder="🔑 輸入通關密語..." style="padding-right:52px;" />
+            <button id="toggle-passcode-vis" type="button" aria-label="顯示或隱藏密碼" style="position:absolute;right:8px;border:none;background:transparent;color:var(--text-muted);font-size:0.78rem;font-weight:600;cursor:pointer;padding:4px 6px;">顯示</button>
+          </div>
           <button class="btn-primary-sm" type="submit" style="padding:0 16px;white-space:nowrap;">解鎖</button>
         </div>
       </form>
@@ -232,6 +235,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=5"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>

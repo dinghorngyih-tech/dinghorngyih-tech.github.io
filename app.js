@@ -406,6 +406,16 @@ async function unlockWithPasscode(passcode) {
   return JSON.parse(new TextDecoder().decode(pt));
 }
 
+const togglePasscodeVis = document.getElementById("toggle-passcode-vis");
+const passcodeInputEl = document.getElementById("passcode-input");
+if (togglePasscodeVis && passcodeInputEl) {
+  togglePasscodeVis.addEventListener("click", () => {
+    const isHidden = passcodeInputEl.type === "password";
+    passcodeInputEl.type = isHidden ? "text" : "password";
+    togglePasscodeVis.textContent = isHidden ? "隱藏" : "顯示";
+  });
+}
+
 document.getElementById("passcode-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   els.authError.classList.add("hidden");
