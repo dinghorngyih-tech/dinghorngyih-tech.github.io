@@ -395,17 +395,17 @@
     // 1. 請在此填入你的 Firebase 專案設定（從 Firebase Console 複製）
     // =========================================================
     const FIREBASE_CONFIG = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID",
+      apiKey: "AIzaSyCFe9F5C1XLfEgDfgH9eWbe5vupbZVmcFk",
+      authDomain: "dingding-board.firebaseapp.com",
+      projectId: "dingding-board",
+      storageBucket: "dingding-board.firebasestorage.app",
+      messagingSenderId: "661689386998",
+      appId: "1:661689386998:web:d98048be3c00322d87e9d7",
     };
 
     // 2. 請在此填入有權限「發文／刪文」的管理員 Email
     const ADMIN_EMAILS = [
-      "your-admin-email@gmail.com",
+      "dinghorngyi@gmail.com",
     ];
     // =========================================================
 
@@ -589,12 +589,13 @@
 
         const q = query(
           collection(db, "announcements"),
-          orderBy("pinned", "desc"),
           orderBy("createdAt", "desc")
         );
 
         unsubscribePosts = onSnapshot(q, (snap) => {
-          allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          allPosts = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
           renderPosts(isAdmin);
         });
       });

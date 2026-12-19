@@ -7,7 +7,7 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-          "your-admin-email@gmail.com"
+          "dinghorngyi@gmail.com"
         ];
     }
   }
