@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>丁丁的下半場｜會員專屬公告欄</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-muted: #eef2f7;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --pin: #d97706;
+      --pin-soft: rgba(217, 119, 6, 0.12);
+      --danger: #dc2626;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; color: #fff; }
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Auth Box */
+    .auth-wrap {
+      max-width: 420px;
+      margin: 36px auto;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .input, .textarea, .select {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      background: var(--surface);
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .divider {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      margin: 16px 0;
+      position: relative;
+    }
+
+    .error-msg {
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+    }
+
+    .setup-banner {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      margin-bottom: 18px;
+    }
+
+    /* Board */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar .input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .ann-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ann-card.is-pinned {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, #fff 50%);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-pin {
+      background: var(--pin-soft);
+      color: var(--pin);
+    }
+
+    .ann-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .ann-body {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-sub);
+      white-space: pre-wrap;
+    }
+
+    .ann-meta {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="avatar.jpg" alt="頭像" class="brand-avatar" onerror="this.style.display='none'" />
+        <div>
+          <h1>丁丁的下半場｜專屬公告欄</h1>
+          <p>需要登入驗證才可瀏覽內容</p>
+        </div>
+      </div>
+
+      <div id="user-bar" class="hidden" style="display:flex;align-items:center;gap:10px;">
+        <span id="user-label" style="font-size:0.84rem;color:var(--text-sub);"></span>
+        <button id="logout-btn" class="btn" type="button">登出</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 尚未填入 Firebase 設定時的提醒 -->
+    <div id="setup-banner" class="setup-banner hidden">
+      <strong>⚠️ 尚未啟用 Firebase 設定：</strong>
+      請開啟本檔案（<code>private-board.html</code>），將程式碼最下方的 <code>FIREBASE_CONFIG</code> 與 <code>ADMIN_EMAILS</code> 換成你自己的 Firebase 專案資訊（詳細步驟請參考 <code>FIREBASE_SETUP.md</code>）。
+    </div>
+
+    <!-- 1. 登入畫面 -->
+    <section id="auth-section" class="auth-wrap card">
+      <h2 style="margin:0 0 6px;font-size:1.25rem;">請先登入查看公告</h2>
+      <p style="margin:0 0 18px;font-size:0.88rem;color:var(--text-sub);">本公告欄僅限已授權成員瀏覽。</p>
+
+      <div id="auth-error" class="error-msg hidden"></div>
+
+      <button id="google-login-btn" class="btn btn-primary" type="button" style="width:100%;">
+        使用 Google 帳號一鍵登入
+      </button>
+
+      <div class="divider">或使用 Email / 密碼</div>
+
+      <form id="email-login-form">
+        <div class="form-group">
+          <label for="login-email">Email</label>
+          <input id="login-email" class="input" type="email" required placeholder="student@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">密碼</label>
+          <input id="login-password" class="input" type="password" required minlength="6" placeholder="至少 6 碼" />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" type="submit" style="flex:1;">Email 登入</button>
+          <button id="register-btn" class="btn" type="button" style="flex:1;">註冊新帳號</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- 2. 登入後主畫面 -->
+    <section id="board-section" class="hidden">
+      <!-- 管理員發文表單（僅 ADMIN_EMAILS 成員可見） -->
+      <div id="admin-panel" class="card hidden" style="margin-bottom:20px;border-color:#93c5fd;">
+        <h2 style="margin:0 0 12px;font-size:1.05rem;color:var(--accent);">✍️ 管理員發布新公告</h2>
+        <form id="post-form">
+          <div class="form-group">
+            <label for="post-title">公告標題</label>
+            <input id="post-title" class="input" type="text" required placeholder="例如：本週理化作業提醒" />
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+            <div style="flex:1;min-width:160px;">
+              <label for="post-category" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:6px;">分類</label>
+              <select id="post-category" class="select">
+                <option value="重要通知">重要通知</option>
+                <option value="教學資源">教學資源</option>
+                <option value="作業提醒">作業提醒</option>
+                <option value="一般公告">一般公告</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:8px;">
+              <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;cursor:pointer;">
+                <input id="post-pinned" type="checkbox" /> 設為置頂公告
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="post-body">公告內容</label>
+            <textarea id="post-body" class="textarea" rows="4" required placeholder="輸入要告訴大家的內容或網址..."></textarea>
+          </div>
+          <button class="btn btn-primary" type="submit">立即發布公告</button>
+        </form>
+      </div>
+
+      <!-- 搜尋與篩選 -->
+      <div class="toolbar">
+        <input id="search-input" class="input" type="search" placeholder="搜尋公告標題或內容..." />
+        <select id="filter-category" class="select" style="width:auto;min-width:140px;">
+          <option value="全部">全部分類</option>
+          <option value="重要通知">重要通知</option>
+          <option value="教學資源">教學資源</option>
+          <option value="作業提醒">作業提醒</option>
+          <option value="一般公告">一般公告</option>
+        </select>
+      </div>
+
+      <!-- 公告列表 -->
+      <div id="announcements-grid" class="grid"></div>
+      <p id="empty-msg" class="hidden" style="text-align:center;color:var(--text-sub);padding:40px 0;">目前還沒有公告。</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // =========================================================
+    // 1. 請在此填入你的 Firebase 專案設定（從 Firebase Console 複製）
+    // =========================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID",
+    };
+
+    // 2. 請在此填入有權限「發文／刪文」的管理員 Email
+    const ADMIN_EMAILS = [
+      "your-admin-email@gmail.com",
+    ];
+    // =========================================================
+
+    const isConfigured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+    const setupBanner = document.getElementById("setup-banner");
+    const authSection = document.getElementById("auth-section");
+    const boardSection = document.getElementById("board-section");
+    const userBar = document.getElementById("user-bar");
+    const userLabel = document.getElementById("user-label");
+    const adminPanel = document.getElementById("admin-panel");
+    const authError = document.getElementById("auth-error");
+
+    function showError(msg) {
+      authError.textContent = msg;
+      authError.classList.remove("hidden");
+    }
+
+    if (!isConfigured) {
+      setupBanner.classList.remove("hidden");
+    } else {
+      const app = initializeApp(FIREBASE_CONFIG);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+
+      let allPosts = [];
+      let unsubscribePosts = null;
+
+      // Google 一鍵登入
+      document.getElementById("google-login-btn").addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        try {
+          await signInWithPopup(auth, provider);
+        } catch (err) {
+          showError("Google 登入失敗：" + err.message);
+        }
+      });
+
+      // Email 登入
+      document.getElementById("email-login-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        authError.classList.add("hidden");
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+          showError("登入失敗：請檢查 Email 與密碼是否正確。");
+        }
+      });
+
+      // Email 註冊
+      document.getElementById("register-btn").addEventListener("click", async () => {
+        authError.classList.add("hidden");
+        const email = document.getElementById("login-email").value.trim();
+        const pass = document.getElementById("login-password").value;
+        if (!email || pass.length < 6) {
+          showError("請輸入有效的 Email 與至少 6 碼密碼。");
+          return;
+        }
+        try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+        } catch (err) {
+          showError("註冊失敗：" + err.message);
+        }
+      });
+
+      // 登出
+      document.getElementById("logout-btn").addEventListener("click", () => signOut(auth));
+
+      // 管理員發文
+      document.getElementById("post-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const title = document.getElementById("post-title").value.trim();
+        const category = document.getElementById("post-category").value;
+        const pinned = document.getElementById("post-pinned").checked;
+        const body = document.getElementById("post-body").value.trim();
+        const user = auth.currentUser;
+        if (!user) return;
+
+        await addDoc(collection(db, "announcements"), {
+          title,
+          category,
+          pinned,
+          body,
+          author: user.displayName || user.email,
+          createdAt: serverTimestamp(),
+        });
+
+        e.target.reset();
+      });
+
+      function renderPosts(isAdmin) {
+        const q = document.getElementById("search-input").value.trim().toLowerCase();
+        const cat = document.getElementById("filter-category").value;
+        const grid = document.getElementById("announcements-grid");
+        const emptyMsg = document.getElementById("empty-msg");
+
+        const filtered = allPosts.filter((p) => {
+          if (cat !== "全部" && p.category !== cat) return false;
+          if (!q) return true;
+          return `${p.title} ${p.body} ${p.category}`.toLowerCase().includes(q);
+        });
+
+        grid.innerHTML = "";
+        emptyMsg.classList.toggle("hidden", filtered.length > 0);
+
+        for (const item of filtered) {
+          const card = document.createElement("article");
+          card.className = `card ann-card${item.pinned ? " is-pinned" : ""}`;
+
+          const dateStr = item.createdAt?.toDate
+            ? item.createdAt.toDate().toLocaleDateString("zh-TW")
+            : "剛剛";
+
+          card.innerHTML = `
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="badge">${escapeHtml(item.category || "公告")}</span>
+              ${item.pinned ? '<span class="badge badge-pin">置頂</span>' : ""}
+            </div>
+            <h3 class="ann-title">${escapeHtml(item.title)}</h3>
+            <p class="ann-body">${escapeHtml(item.body)}</p>
+            <div class="ann-meta">
+              <span>${escapeHtml(item.author || "")} · ${dateStr}</span>
+            </div>
+          `;
+
+          if (isAdmin) {
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "btn btn-danger";
+            delBtn.textContent = "刪除";
+            delBtn.addEventListener("click", () => {
+              if (confirm(`確定要刪除「${item.title}」嗎？`)) {
+                deleteDoc(doc(db, "announcements", item.id));
+              }
+            });
+            card.querySelector(".ann-meta").appendChild(delBtn);
+          }
+
+          grid.appendChild(card);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      document.getElementById("search-input").addEventListener("input", () => {
+        const user = auth.currentUser;
+        renderPosts(user && ADMIN_EMAILS.includes(user.email));
+      });
+      document.getElementById("filter-category").addEventListener("change", () => {
+        const user = auth.currentUser;
+        renderPosts(user && ADMIN_EMAILS.includes(user.email));
+      });
+
+      onAuthStateChanged(auth, (user) => {
+        if (unsubscribePosts) {
+          unsubscribePosts();
+          unsubscribePosts = null;
+        }
+
+        if (!user) {
+          authSection.classList.remove("hidden");
+          boardSection.classList.add("hidden");
+          userBar.classList.add("hidden");
+          adminPanel.classList.add("hidden");
+          return;
+        }
+
+        const isAdmin = ADMIN_EMAILS.includes(user.email);
+        authSection.classList.add("hidden");
+        boardSection.classList.remove("hidden");
+        userBar.classList.remove("hidden");
+        userLabel.textContent = user.displayName || user.email;
+        adminPanel.classList.toggle("hidden", !isAdmin);
+
+        const q = query(
+          collection(db, "announcements"),
+          orderBy("pinned", "desc"),
+          orderBy("createdAt", "desc")
+        );
+
+        unsubscribePosts = onSnapshot(q, (snap) => {
+          allPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderPosts(isAdmin);
+        });
+      });
+    }
+  </script>
+</body>
+</html>

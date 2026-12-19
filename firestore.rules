@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 公告集合：必須登入才可讀取；僅限指定管理員帳號可新增、修改、刪除
+    match /announcements/{docId} {
+      allow read: if request.auth != null;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+          "your-admin-email@gmail.com"
+        ];
+    }
+  }
+}
