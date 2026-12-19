@@ -66,6 +66,15 @@
       transform: scale(1.15);
     }
 
+    .editable-val {
+      cursor: pointer;
+      border-bottom: 1px dashed #94a3b8;
+      transition: background-color 0.15s ease;
+    }
+    .editable-val:hover {
+      background-color: #EAE4D7;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -85,7 +94,10 @@
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
       </svg>
     </button>
-    <h1 class="text-base font-bold tracking-wide text-[#2C3531]">退休金提領模擬器</h1>
+    <div class="text-center">
+      <h1 class="text-base font-bold tracking-wide text-[#2C3531]">退休金提領模擬器</h1>
+      <p id="save-status" class="text-[10px] text-[#6B726E]">已自動記憶於本機</p>
+    </div>
     <button onclick="shareResult()" class="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-full bg-[#F2ECE1] text-[#2C3531] active:scale-95 transition">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -143,11 +155,13 @@
 
     <!-- Tab 1: 參數調整滑桿 -->
     <div id="tab-params" class="space-y-2.5 pb-6">
+      <p class="text-[11px] text-[#6B726E] px-1">💡 提示：點擊任一數值即可直接用鍵盤輸入，系統會自動記住你的設定。</p>
+
       <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
         <div class="flex justify-between items-center mb-2">
           <label class="text-xs font-bold text-[#2C3531]">1. 目前年齡</label>
           <div class="flex items-center gap-1">
-            <span id="val-currentAge" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">35</span>
+            <span id="val-currentAge" data-key="currentAge" class="editable-val px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">35</span>
             <span class="text-xs text-[#6B726E]">歲</span>
           </div>
         </div>
@@ -158,7 +172,7 @@
         <div class="flex justify-between items-center mb-2">
           <label class="text-xs font-bold text-[#2C3531]">2. 預計退休年齡</label>
           <div class="flex items-center gap-1">
-            <span id="val-retireAge" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">60</span>
+            <span id="val-retireAge" data-key="retireAge" class="editable-val px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">60</span>
             <span class="text-xs text-[#6B726E]">歲</span>
           </div>
         </div>
@@ -169,33 +183,45 @@
         <div class="flex justify-between items-center mb-2">
           <label class="text-xs font-bold text-[#2C3531]">3. 目前已存本金</label>
           <div class="flex items-center gap-1">
-            <span id="val-initialPrincipal" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">200</span>
+            <span id="val-initialPrincipal" data-key="initialPrincipal" class="editable-val px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">200</span>
             <span class="text-xs text-[#6B726E]">萬</span>
           </div>
         </div>
-        <input type="range" id="input-initialPrincipal" min="0" max="3000" step="50" value="200" oninput="handleInput()">
+        <input type="range" id="input-initialPrincipal" min="0" max="5000" step="50" value="200" oninput="handleInput()">
       </div>
 
       <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
         <div class="flex justify-between items-center mb-2">
           <label class="text-xs font-bold text-[#2C3531]">4. 退休前每月投入</label>
           <div class="flex items-center gap-1">
-            <span id="val-monthlySave" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">2.5</span>
+            <span id="val-monthlySave" data-key="monthlySave" class="editable-val px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">2.5</span>
             <span class="text-xs text-[#6B726E]">萬</span>
           </div>
         </div>
-        <input type="range" id="input-monthlySave" min="0" max="15" step="0.5" value="2.5" oninput="handleInput()">
+        <input type="range" id="input-monthlySave" min="0" max="30" step="0.5" value="2.5" oninput="handleInput()">
       </div>
 
       <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
         <div class="flex justify-between items-center mb-2">
           <label class="text-xs font-bold text-[#2C3531]">5. 退休後每月花費</label>
           <div class="flex items-center gap-1">
-            <span id="val-monthlySpend" class="px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">5.0</span>
+            <span id="val-monthlySpend" data-key="monthlySpend" class="editable-val px-2 py-0.5 bg-[#F4F0E6] rounded text-xs font-bold text-[#2C3531]">5.0</span>
             <span class="text-xs text-[#6B726E]">萬</span>
           </div>
         </div>
-        <input type="range" id="input-monthlySpend" min="2" max="20" step="0.5" value="5.0" oninput="handleInput()">
+        <input type="range" id="input-monthlySpend" min="1" max="30" step="0.5" value="5.0" oninput="handleInput()">
+      </div>
+
+      <!-- 動態護欄提領策略開關 -->
+      <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm flex items-center justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold text-[#246A73]">🛡️ 動態護欄提領策略</div>
+          <p class="text-[11px] text-[#6B726E] mt-0.5">市場大漲適度加碼(+10%)、股災時微幅節流(-10%)，守住生活底線並降低歸零風險。</p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+          <input type="checkbox" id="input-guardrail" class="sr-only peer" onchange="handleInput()">
+          <div class="w-11 h-6 bg-[#E2DDD2] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#246A73]"></div>
+        </label>
       </div>
 
       <!-- 進階設定折疊區 -->
@@ -211,7 +237,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">年金開始請領年齡 (減額／正常／展延)</span>
-                <span class="font-bold"><span id="val-pensionAge">65</span> 歲</span>
+                <span class="font-bold"><span id="val-pensionAge" data-key="pensionAge" class="editable-val px-1.5 rounded bg-[#F4F0E6]">65</span> 歲</span>
               </div>
               <input type="range" id="input-pensionAge" min="55" max="70" step="1" value="65" oninput="handleInput()">
               <p id="pension-age-hint" class="text-[10px] text-[#6B726E] mt-0.5">65 歲正常請領基準</p>
@@ -219,9 +245,9 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">每月可領公保／勞保年金</span>
-                <span class="font-bold"><span id="val-pension">1.8</span> 萬</span>
+                <span class="font-bold"><span id="val-pension" data-key="pension" class="editable-val px-1.5 rounded bg-[#F4F0E6]">1.8</span> 萬</span>
               </div>
-              <input type="range" id="input-pension" min="0" max="8" step="0.2" value="1.8" oninput="handleInput()">
+              <input type="range" id="input-pension" min="0" max="10" step="0.2" value="1.8" oninput="handleInput()">
             </div>
           </div>
 
@@ -239,7 +265,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">現金（實質報酬約 -1.5%）</span>
-                <span class="font-bold"><span id="val-allocCash">5</span>%</span>
+                <span class="font-bold"><span id="val-allocCash" data-key="allocCash" class="editable-val px-1.5 rounded bg-[#F4F0E6]">5</span>%</span>
               </div>
               <input type="range" id="input-allocCash" min="0" max="100" step="5" value="5" oninput="handleInput()">
             </div>
@@ -247,7 +273,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">定存（實質報酬約 +0.5%）</span>
-                <span class="font-bold"><span id="val-allocDeposit">15</span>%</span>
+                <span class="font-bold"><span id="val-allocDeposit" data-key="allocDeposit" class="editable-val px-1.5 rounded bg-[#F4F0E6]">15</span>%</span>
               </div>
               <input type="range" id="input-allocDeposit" min="0" max="100" step="5" value="15" oninput="handleInput()">
             </div>
@@ -255,7 +281,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">債券（實質報酬約 +2.5%）</span>
-                <span class="font-bold"><span id="val-allocBond">30</span>%</span>
+                <span class="font-bold"><span id="val-allocBond" data-key="allocBond" class="editable-val px-1.5 rounded bg-[#F4F0E6]">30</span>%</span>
               </div>
               <input type="range" id="input-allocBond" min="0" max="100" step="5" value="30" oninput="handleInput()">
             </div>
@@ -263,7 +289,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">股票（實質報酬約 +6.5%）</span>
-                <span class="font-bold"><span id="val-allocStock">50</span>%</span>
+                <span class="font-bold"><span id="val-allocStock" data-key="allocStock" class="editable-val px-1.5 rounded bg-[#F4F0E6]">50</span>%</span>
               </div>
               <input type="range" id="input-allocStock" min="0" max="100" step="5" value="50" oninput="handleInput()">
             </div>
@@ -284,9 +310,9 @@
           <div class="pt-2.5 border-t border-[#F0EBE1]">
             <div class="flex justify-between text-xs mb-1">
               <span class="text-[#6B726E]">模擬終點年齡 (預期壽命)</span>
-              <span class="font-bold"><span id="val-lifeExpectancy">90</span> 歲</span>
+              <span class="font-bold"><span id="val-lifeExpectancy" data-key="lifeExpectancy" class="editable-val px-1.5 rounded bg-[#F4F0E6]">90</span> 歲</span>
             </div>
-            <input type="range" id="input-lifeExpectancy" min="80" max="100" step="1" value="90" oninput="handleInput()">
+            <input type="range" id="input-lifeExpectancy" min="75" max="105" step="1" value="90" oninput="handleInput()">
           </div>
         </div>
       </details>
@@ -301,7 +327,7 @@
           <span id="cf-annualSave" class="font-bold text-[#246A73]">30 萬 / 年</span>
         </div>
         <div class="flex justify-between text-xs py-1.5 border-b border-[#F0EBE1]">
-          <span class="text-[#6B726E]">退休後每年總生活費</span>
+          <span class="text-[#6B726E]">退休後基準總生活費</span>
           <span id="cf-annualSpend" class="font-bold text-[#2C3531]">60 萬 / 年</span>
         </div>
         <div class="flex justify-between text-xs py-1.5 border-b border-[#F0EBE1]">
@@ -314,7 +340,6 @@
         </div>
       </div>
 
-      <!-- 退休後不同年紀之每年被動現金流 -->
       <div class="bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#EAE4D7] shadow-sm space-y-2">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-bold text-[#246A73]">退休後各年齡層被動現金流（每年）</h2>
@@ -370,6 +395,8 @@
 </div>
 
 <script>
+  const STORAGE_KEY = "retirement-sim-saved-v1";
+
   const DEFAULTS = {
     currentAge: 35,
     retireAge: 60,
@@ -383,7 +410,10 @@
     allocBond: 30,
     allocStock: 50,
     lifeExpectancy: 90,
+    guardrail: false,
   };
+
+  const NUMERIC_KEYS = Object.keys(DEFAULTS).filter((k) => k !== "guardrail");
 
   const PRESETS = {
     conservative: { allocCash: 15, allocDeposit: 35, allocBond: 35, allocStock: 15 },
@@ -395,18 +425,17 @@
 
   function getParams() {
     const raw = {};
-    for (const k of Object.keys(DEFAULTS)) {
+    for (const k of NUMERIC_KEYS) {
       raw[k] = Number(document.getElementById(`input-${k}`).value);
     }
+    raw.guardrail = document.getElementById("input-guardrail").checked;
 
-    // 依四類資產配置計算加權實質報酬率與波動度
     const sum = raw.allocCash + raw.allocDeposit + raw.allocBond + raw.allocStock;
     const wCash = sum > 0 ? raw.allocCash / sum : 0.25;
     const wDep = sum > 0 ? raw.allocDeposit / sum : 0.25;
     const wBond = sum > 0 ? raw.allocBond / sum : 0.25;
     const wStock = sum > 0 ? raw.allocStock / sum : 0.25;
 
-    // 各資產實質年化報酬率與年化標準差估計
     const realReturn = wCash * -1.5 + wDep * 0.5 + wBond * 2.5 + wStock * 6.5;
     const volatility = wCash * 0 + wDep * 1 + wBond * 6 + wStock * 18;
 
@@ -441,11 +470,15 @@
     const pathsByYear = Array.from({ length: years + 1 }, () => new Float64Array(runs));
     const mu = p.realReturn / 100;
     const sigma = p.volatility / 100;
+    const baseAnnualSpend = p.monthlySpend * 12;
     let successCount = 0;
 
     for (let r = 0; r < runs; r++) {
       let wealth = p.initialPrincipal;
+      let dynamicSpend = baseAnnualSpend;
+      let baseWR = null;
       pathsByYear[0][r] = wealth;
+
       for (let y = 1; y <= years; y++) {
         const age = p.currentAge + y;
         const ret = mu + sigma * randNormal();
@@ -453,7 +486,18 @@
           wealth = Math.max(0, wealth * (1 + ret) + p.monthlySave * 12);
         } else {
           const annualPension = age >= p.pensionAge ? p.pension * 12 : 0;
-          const netOut = Math.max(0, p.monthlySpend * 12 - annualPension);
+          if (p.guardrail && wealth > 0) {
+            const need = Math.max(0, dynamicSpend - annualPension);
+            const curWR = need / wealth;
+            if (baseWR === null) baseWR = Math.max(0.03, Math.min(0.06, curWR));
+            if (curWR > baseWR * 1.2 && ret < 0) {
+              dynamicSpend = Math.max(baseAnnualSpend * 0.75, dynamicSpend * 0.9);
+            } else if (curWR < baseWR * 0.8 && ret > 0.04) {
+              dynamicSpend = Math.min(baseAnnualSpend * 1.3, dynamicSpend * 1.1);
+            }
+          }
+          const activeSpend = p.guardrail ? dynamicSpend : baseAnnualSpend;
+          const netOut = Math.max(0, activeSpend - annualPension);
           wealth = wealth > 0 ? Math.max(0, wealth * (1 + ret) - netOut) : 0;
         }
         pathsByYear[y][r] = wealth;
@@ -558,7 +602,6 @@
   }
 
   function updateAnalysis(p, res) {
-    // KPI
     const rateEl = document.getElementById("kpiSuccessRate");
     const dotEl = document.getElementById("statusDot");
     rateEl.textContent = `${res.successRate}%`;
@@ -572,7 +615,6 @@
       dotEl.style.backgroundColor = "#D96B43";
     }
 
-    // Pension age hint
     const diff = p.pensionAge - 65;
     const hintEl = document.getElementById("pension-age-hint");
     if (diff < 0) {
@@ -583,11 +625,9 @@
       hintEl.textContent = "65 歲正常請領基準";
     }
 
-    // Portfolio estimated return & vol
     document.getElementById("est-return").textContent = `${p.realReturn.toFixed(1)}%`;
     document.getElementById("est-vol").textContent = `${p.volatility.toFixed(1)}%`;
 
-    // Cashflow summary
     const annualSave = p.monthlySave * 12;
     const annualSpend = p.monthlySpend * 12;
     const annualPension = p.pension * 12;
@@ -603,7 +643,6 @@
     document.getElementById("cf-netWithdraw").textContent = `${netAfterPension.toFixed(1)} 萬 / 年`;
     document.getElementById("cf-withdrawRate").textContent = `${wr} %`;
 
-    // 退休後各年齡層被動現金流表
     const tbody = document.getElementById("cf-ageTable");
     tbody.innerHTML = "";
     const milestoneAges = new Set([p.retireAge, p.pensionAge, p.lifeExpectancy]);
@@ -638,28 +677,42 @@
       ruleHint.textContent = `你的退休首年提領率為 ${wr}%，高於 4% 安全提領參考線，若遇到退休初期連續空頭（報酬順序風險），資產耗盡速度會加快。`;
     }
 
-    // Diagnosis
     const badge = document.getElementById("diag-badge");
     const summary = document.getElementById("diag-summary");
     const tips = document.getElementById("diag-tips");
     tips.innerHTML = "";
+    const guardText = p.guardrail ? "（已啟用動態護欄策略）" : "（未啟用動態護欄）";
 
     if (res.successRate >= 85) {
       badge.textContent = "相當穩健";
       badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E3F0F1] text-[#246A73]";
-      summary.textContent = `在 1,000 次模擬中，有 ${res.successRate}% 的情境能順利支撐到 ${p.lifeExpectancy} 歲，一般情境下期末仍留有約 ${formatWan(res.endMedian)}。`;
+      summary.textContent = `在 1,000 次模擬中${guardText}，有 ${res.successRate}% 的情境能順利支撐到 ${p.lifeExpectancy} 歲，一般情境下期末仍留有約 ${formatWan(res.endMedian)}。`;
       tips.innerHTML = "<li>目前計畫相當健康，可維持紀律投入並定期檢視股債比例。</li><li>若希望更早退休，可試著把「預計退休年齡」往左拉 1～2 歲測試看看。</li>";
     } else if (res.successRate >= 65) {
       badge.textContent = "尚可但需留意";
       badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309]";
-      summary.textContent = `成功機率為 ${res.successRate}%。多數情況下沒問題，但若遇到市場長期低迷或早年股災，仍有約 ${100 - res.successRate}% 機率提早花完。`;
-      tips.innerHTML = "<li>建議保留 1～2 年生活費作為現金／定存緩衝，避免股災時被迫賣股。</li><li>試著微調每月花費減少 0.5 萬，或調整股債配置提升長期實質報酬。</li>";
+      summary.textContent = `成功機率為 ${res.successRate}%${guardText}。多數情況下沒問題，但若遇到市場長期低迷或早年股災，仍有約 ${100 - res.successRate}% 機率提早花完。`;
+      tips.innerHTML = p.guardrail
+        ? "<li>建議保留 1～2 年生活費作為現金／定存緩衝，避免股災時被迫賣股。</li><li>試著微調每月花費減少 0.5 萬，或調整股債配置提升長期實質報酬。</li>"
+        : "<li>建議開啟「動態護欄提領策略」，在股災年彈性微調支出，可有效拉高成功率。</li><li>試著微調每月花費減少 0.5 萬，或調整股債配置提升長期實質報酬。</li>";
     } else {
       badge.textContent = "風險偏高";
       badge.className = "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#FEE2E2] text-[#DC2626]";
-      summary.textContent = `目前模擬成功率僅 ${res.successRate}%，代表退休後提領速度過快或累積報酬不足，建議調整參數強化安全邊際。`;
+      summary.textContent = `目前模擬成功率僅 ${res.successRate}%${guardText}，代表退休後提領速度過快或累積報酬不足，建議調整參數強化安全邊際。`;
       tips.innerHTML = "<li>檢視資產配置：若現金與定存比例過高，長期實質報酬會被通膨侵蝕。</li><li>增加「退休前每月投入」或適度延後「預計退休年齡」／「年金請領年齡」。</li>";
     }
+  }
+
+  function saveToLocal(p) {
+    try {
+      const payload = {};
+      for (const k of Object.keys(DEFAULTS)) {
+        payload[k] = p[k];
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      const status = document.getElementById("save-status");
+      if (status) status.textContent = "已自動記憶於本機";
+    } catch (_) {}
   }
 
   function applyPreset(name) {
@@ -679,18 +732,63 @@
     }
 
     const p = getParams();
-    for (const k of Object.keys(DEFAULTS)) {
-      document.getElementById(`val-${k}`).textContent = p[k];
+    for (const k of NUMERIC_KEYS) {
+      const el = document.getElementById(`val-${k}`);
+      if (el) el.textContent = p[k];
     }
-    // 顯示正規化後的資產配置百分比
     document.getElementById("val-allocCash").textContent = p.wCashPct;
     document.getElementById("val-allocDeposit").textContent = p.wDepPct;
     document.getElementById("val-allocBond").textContent = p.wBondPct;
     document.getElementById("val-allocStock").textContent = p.wStockPct;
 
+    saveToLocal(p);
     const res = runMonteCarlo(p);
     updateChart(res);
     updateAnalysis(p, res);
+  }
+
+  // 點擊數字直接鍵盤輸入
+  function bindDirectEdit() {
+    document.querySelectorAll(".editable-val").forEach((span) => {
+      span.addEventListener("click", () => {
+        const key = span.dataset.key;
+        const slider = document.getElementById(`input-${key}`);
+        if (!slider || span.querySelector("input")) return;
+
+        const curVal = slider.value;
+        const input = document.createElement("input");
+        input.type = "number";
+        input.inputMode = "decimal";
+        input.step = slider.step || "any";
+        input.value = curVal;
+        input.className = "w-14 px-1 py-0.5 text-xs font-bold text-center bg-white border border-[#246A73] rounded outline-none";
+
+        span.textContent = "";
+        span.appendChild(input);
+        input.focus();
+        input.select();
+
+        const commit = () => {
+          let val = parseFloat(input.value);
+          if (!Number.isNaN(val)) {
+            const min = parseFloat(slider.min);
+            const max = parseFloat(slider.max);
+            val = Math.min(max, Math.max(min, val));
+            slider.value = val;
+          }
+          handleInput();
+        };
+
+        input.addEventListener("blur", commit);
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            input.blur();
+          } else if (e.key === "Escape") {
+            handleInput();
+          }
+        });
+      });
+    });
   }
 
   function switchTab(tab) {
@@ -707,16 +805,23 @@
 
   function resetDefaults() {
     for (const [k, v] of Object.entries(DEFAULTS)) {
-      document.getElementById(`input-${k}`).value = v;
+      const el = document.getElementById(`input-${k}`);
+      if (k === "guardrail") {
+        el.checked = Boolean(v);
+      } else {
+        el.value = v;
+      }
     }
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
     handleInput();
   }
 
   function shareResult() {
     const p = {};
-    for (const k of Object.keys(DEFAULTS)) {
+    for (const k of NUMERIC_KEYS) {
       p[k] = document.getElementById(`input-${k}`).value;
     }
+    p.guardrail = document.getElementById("input-guardrail").checked ? "1" : "0";
     const qs = new URLSearchParams(p).toString();
     const url = `${window.location.origin}${window.location.pathname}?${qs}`;
     navigator.clipboard?.writeText(url).catch(() => {});
@@ -727,12 +832,25 @@
 
   (function init() {
     const qs = new URLSearchParams(window.location.search);
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {}
+
     for (const k of Object.keys(DEFAULTS)) {
+      const el = document.getElementById(`input-${k}`);
+      if (!el) continue;
       if (qs.has(k)) {
-        const el = document.getElementById(`input-${k}`);
-        if (el) el.value = qs.get(k);
+        if (k === "guardrail") el.checked = qs.get(k) === "1" || qs.get(k) === "true";
+        else el.value = qs.get(k);
+      } else if (saved && saved[k] !== undefined) {
+        if (k === "guardrail") el.checked = Boolean(saved[k]);
+        else el.value = saved[k];
       }
     }
+
+    bindDirectEdit();
     handleInput();
   })();
 </script>
