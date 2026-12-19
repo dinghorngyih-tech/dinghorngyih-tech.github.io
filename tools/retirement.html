@@ -107,31 +107,31 @@
   </header>
 
   <!-- 2. 釘選視覺區 (Sticky Top: KPI 橫幅 + 資產走勢圖) -->
-  <section class="px-3 pt-2.5 pb-2 bg-[#F6F3EC] shrink-0 border-b border-[#E5DEC9]">
-    <div class="grid grid-cols-2 gap-2 bg-[#FDFBF7] p-2.5 rounded-2xl border border-[#EAE4D7] shadow-sm mb-2">
+  <section class="px-3 pt-2 pb-1.5 bg-[#F6F3EC] shrink-0 border-b border-[#E5DEC9]">
+    <div class="grid grid-cols-2 gap-2 bg-[#FDFBF7] p-2 rounded-2xl border border-[#EAE4D7] shadow-sm mb-1.5">
       <div class="flex flex-col items-center justify-center border-r border-[#EAE4D7] pr-2">
         <div class="flex items-center gap-1.5">
           <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-[#246A73]"></span>
           <span class="text-xs font-bold text-[#246A73]">計畫成功率 <span id="kpiSuccessRate" class="text-base">--%</span></span>
         </div>
-        <span class="text-[10px] text-[#6B726E] mt-0.5">(1,000次市場波動模擬)</span>
+        <span class="text-[10px] text-[#6B726E]">(1,000次市場波動模擬)</span>
       </div>
       <div class="flex flex-col items-center justify-center pl-2">
         <div class="text-xs font-medium text-[#6B726E]">退休資產 <span id="kpiRetireAsset" class="text-base font-bold text-[#2C3531]">-- 萬</span></div>
-        <span class="text-[10px] text-[#6B726E] mt-0.5">預估累積實質購買力</span>
+        <span class="text-[10px] text-[#6B726E]">預估累積實質購買力</span>
       </div>
     </div>
 
-    <div class="bg-[#FDFBF7] p-3 rounded-2xl border border-[#EAE4D7] shadow-sm">
-      <div class="flex items-center justify-between mb-1">
-        <span class="text-xs font-bold text-[#2C3531]">資產走勢圖 (實質購買力)</span>
+    <div class="bg-[#FDFBF7] px-3 py-2 rounded-2xl border border-[#EAE4D7] shadow-sm">
+      <div class="flex items-center justify-between mb-0.5">
+        <span class="text-[11px] font-bold text-[#2C3531]">資產走勢圖 (實質購買力)</span>
         <div class="flex items-center gap-2 text-[10px]">
           <span class="flex items-center gap-1 text-[#D4A359] font-medium">● 牛市</span>
           <span class="flex items-center gap-1 text-[#246A73] font-medium">● 一般</span>
           <span class="flex items-center gap-1 text-[#D96B43] font-medium">● 股災</span>
         </div>
       </div>
-      <div class="relative h-36 w-full">
+      <div class="relative h-24 w-full">
         <canvas id="wealthChart"></canvas>
       </div>
     </div>
@@ -265,7 +265,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">現金（實質報酬約 -1.5%）</span>
-                <span class="font-bold"><span id="val-allocCash" data-key="allocCash" class="editable-val px-1.5 rounded bg-[#F4F0E6]">5</span>%</span>
+                <span class="font-bold"><span id="val-allocCash" data-key="allocCash" class="editable-val px-1.5 rounded bg-[#F4F0E6]">5</span>% <span id="amt-allocCash" class="text-[11px] font-normal text-[#6B726E]">(10 萬)</span></span>
               </div>
               <input type="range" id="input-allocCash" min="0" max="100" step="5" value="5" oninput="handleInput()">
             </div>
@@ -273,7 +273,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">定存（實質報酬約 +0.5%）</span>
-                <span class="font-bold"><span id="val-allocDeposit" data-key="allocDeposit" class="editable-val px-1.5 rounded bg-[#F4F0E6]">15</span>%</span>
+                <span class="font-bold"><span id="val-allocDeposit" data-key="allocDeposit" class="editable-val px-1.5 rounded bg-[#F4F0E6]">15</span>% <span id="amt-allocDeposit" class="text-[11px] font-normal text-[#6B726E]">(30 萬)</span></span>
               </div>
               <input type="range" id="input-allocDeposit" min="0" max="100" step="5" value="15" oninput="handleInput()">
             </div>
@@ -281,7 +281,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">債券（實質報酬約 +2.5%）</span>
-                <span class="font-bold"><span id="val-allocBond" data-key="allocBond" class="editable-val px-1.5 rounded bg-[#F4F0E6]">30</span>%</span>
+                <span class="font-bold"><span id="val-allocBond" data-key="allocBond" class="editable-val px-1.5 rounded bg-[#F4F0E6]">30</span>% <span id="amt-allocBond" class="text-[11px] font-normal text-[#6B726E]">(60 萬)</span></span>
               </div>
               <input type="range" id="input-allocBond" min="0" max="100" step="5" value="30" oninput="handleInput()">
             </div>
@@ -289,7 +289,7 @@
             <div>
               <div class="flex justify-between text-xs mb-1">
                 <span class="text-[#6B726E]">股票（實質報酬約 +6.5%）</span>
-                <span class="font-bold"><span id="val-allocStock" data-key="allocStock" class="editable-val px-1.5 rounded bg-[#F4F0E6]">50</span>%</span>
+                <span class="font-bold"><span id="val-allocStock" data-key="allocStock" class="editable-val px-1.5 rounded bg-[#F4F0E6]">50</span>% <span id="amt-allocStock" class="text-[11px] font-normal text-[#6B726E]">(100 萬)</span></span>
               </div>
               <input type="range" id="input-allocStock" min="0" max="100" step="5" value="50" oninput="handleInput()">
             </div>
@@ -740,6 +740,12 @@
     document.getElementById("val-allocDeposit").textContent = p.wDepPct;
     document.getElementById("val-allocBond").textContent = p.wBondPct;
     document.getElementById("val-allocStock").textContent = p.wStockPct;
+
+    const totalP = p.initialPrincipal;
+    document.getElementById("amt-allocCash").textContent = `(${Math.round(totalP * p.wCashPct / 100).toLocaleString("zh-TW")} 萬)`;
+    document.getElementById("amt-allocDeposit").textContent = `(${Math.round(totalP * p.wDepPct / 100).toLocaleString("zh-TW")} 萬)`;
+    document.getElementById("amt-allocBond").textContent = `(${Math.round(totalP * p.wBondPct / 100).toLocaleString("zh-TW")} 萬)`;
+    document.getElementById("amt-allocStock").textContent = `(${Math.round(totalP * p.wStockPct / 100).toLocaleString("zh-TW")} 萬)`;
 
     saveToLocal(p);
     const res = runMonteCarlo(p);
