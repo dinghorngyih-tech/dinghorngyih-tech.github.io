@@ -9,67 +9,75 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
 </head>
 <body>
-  <div class="page-bg" aria-hidden="true"></div>
-
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
         <div class="brand-icon">
           <img src="avatar.jpg" alt="丁丁的下半場頭像" class="brand-avatar" />
         </div>
-        <div>
+        <div class="brand-text">
           <h1 id="board-title" class="board-title">丁丁的下半場</h1>
-          <p id="board-subtitle" class="board-subtitle">珍惜已經俱足的因緣，不為尚未擁有的事物，辜負眼前的美好。</p>
+          <p class="brand-tag">生活、教學與工具手札</p>
         </div>
       </div>
 
       <div class="header-actions">
-        <span id="last-updated-badge" class="meta-pill" title="最後更新日期"></span>
         <div class="font-size-switch" role="group" aria-label="字體大小切換">
+          <span class="font-prefix">字級：</span>
           <button type="button" class="font-btn" data-font-size="sm" title="小字體">小</button>
           <button type="button" class="font-btn active" data-font-size="md" title="中字體">中</button>
           <button type="button" class="font-btn" data-font-size="lg" title="大字體">大</button>
         </div>
-        <button id="auth-header-btn" class="auth-pill-btn" type="button">🔒 專屬登入</button>
-        <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深色或淺色模式" title="切換主題">
-          <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+
+        <button id="menu-toggle-btn" class="icon-btn" type="button" aria-label="開啟功能選單" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
         </button>
+      </div>
+    </div>
+
+    <!-- 漢堡下拉功能選單（收納登入、主題切換、搜尋） -->
+    <div id="header-drawer" class="header-drawer hidden">
+      <div class="container drawer-inner">
+        <div class="search-box">
+          <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="搜尋公告標題、內文或標籤..."
+            autocomplete="off"
+            aria-label="搜尋公告"
+          />
+        </div>
+        <div class="drawer-actions">
+          <button id="auth-header-btn" class="auth-pill-btn" type="button">🔒 專屬登入</button>
+          <button id="theme-toggle" class="auth-pill-btn" type="button">🌓 切換深淺模式</button>
+          <span id="last-updated-badge" class="meta-pill"></span>
+        </div>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <section class="toolbar" aria-label="搜尋與篩選">
-      <div class="search-box">
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8"></circle>
-          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-        </svg>
-        <input
-          id="search-input"
-          type="search"
-          placeholder="搜尋公告標題、內文或標籤..."
-          autocomplete="off"
-          aria-label="搜尋公告"
-        />
+    <!-- 主視覺晨光標語橫幅 -->
+    <section class="hero-banner" aria-label="個人座右銘">
+      <div class="hero-overlay">
+        <p id="board-subtitle" class="hero-quote">「珍惜已經俱足的因緣，不為尚未擁有的事物，辜負眼前的美好。」</p>
+        <p class="hero-sub">丁丁的下半場 · 公告、教學圖解與實用小工具</p>
       </div>
+    </section>
 
+    <!-- 橫向分類膠囊列 -->
+    <section class="toolbar" aria-label="依分類篩選">
       <div id="category-filters" class="filter-pills" role="group" aria-label="依分類篩選"></div>
     </section>
 
@@ -90,7 +98,7 @@
       <div id="countdown-grid" class="calendar-stage"></div>
     </section>
 
-    <!-- 加密專屬公告鎖頭區（未登入時顯示，登入後自動隱藏並改顯示真正的專屬公告） -->
+    <!-- 加密專屬公告鎖頭區 -->
     <section id="locked-section" class="board-section" aria-label="會員專屬公告">
       <div class="section-heading">
         <span class="lock-dot" aria-hidden="true"></span>
@@ -100,17 +108,17 @@
         <button id="unlock-card-btn" type="button" class="card is-locked">
           <div class="card-top">
             <div class="card-badges">
-              <span class="badge badge-lock">🔒 需登入解鎖</span>
+              <span class="badge badge-lock">🔒 需登入或密語解鎖</span>
             </div>
             <span class="card-date">專屬內容</span>
           </div>
           <h3 class="card-title">會員專屬公告（含退休金提領模擬器等內容）</h3>
-          <p class="card-summary">此區塊內容已受 Firebase 安全規則加密保護，僅限 @ms.mingdao.edu.tw 帳號或授權管理員登入後瀏覽。</p>
+          <p class="card-summary">此區塊已受加密保護，可輸入通關密語或使用 @ms.mingdao.edu.tw 帳號登入瀏覽。</p>
           <div class="card-footer">
             <div class="card-tags">
-              <span class="tag">#@ms.mingdao.edu.tw</span>
+              <span class="tag">#專屬解鎖</span>
             </div>
-            <span class="read-more">點擊登入解鎖 →</span>
+            <span class="read-more">點擊解鎖 →</span>
           </div>
         </button>
       </div>
@@ -139,7 +147,7 @@
 
     <div id="error-state" class="empty-state hidden">
       <p class="empty-title">無法載入公告資料</p>
-      <p id="error-detail" class="empty-desc">請確認透過 HTTP 伺服器或 GitHub Pages 開啟本網頁，並檢查 announcements.json 格式是否正確。</p>
+      <p id="error-detail" class="empty-desc">請確認透過 HTTP 伺服器或 GitHub Pages 開啟本網頁。</p>
     </div>
   </main>
 
@@ -158,12 +166,7 @@
           <span id="modal-pinned" class="badge badge-pin hidden">置頂</span>
           <span id="modal-private" class="badge badge-lock hidden">🔒 專屬</span>
         </div>
-        <button id="modal-close" class="icon-btn" type="button" aria-label="關閉視窗">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="6" x2="6" y2="18"></line>
-            <line x1="6" y1="6" x2="18" y2="18"></line>
-          </svg>
-        </button>
+        <button id="modal-close" class="icon-btn" type="button" aria-label="關閉視窗">✕</button>
       </div>
 
       <h2 id="modal-title" class="modal-title"></h2>
@@ -180,7 +183,7 @@
     </div>
   </div>
 
-  <!-- 登入彈窗 -->
+  <!-- 登入或密語彈窗 -->
   <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
     <div class="modal-card" style="max-width: 420px;">
       <div class="modal-header">
@@ -249,6 +252,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=10"></script>
+  <script type="module" src="app.js?v=11"></script>
 </body>
 </html>

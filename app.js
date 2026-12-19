@@ -55,6 +55,8 @@ const els = {
   boardSubtitle: document.getElementById("board-subtitle"),
   lastUpdatedBadge: document.getElementById("last-updated-badge"),
   themeToggle: document.getElementById("theme-toggle"),
+  menuToggleBtn: document.getElementById("menu-toggle-btn"),
+  headerDrawer: document.getElementById("header-drawer"),
   authHeaderBtn: document.getElementById("auth-header-btn"),
   searchInput: document.getElementById("search-input"),
   categoryFilters: document.getElementById("category-filters"),
@@ -601,7 +603,14 @@ onAuthStateChanged(auth, (user) => {
   });
 });
 
-// --- 基礎事件 ---
+// --- 主視覺與基礎事件 ---
+if (els.menuToggleBtn && els.headerDrawer) {
+  els.menuToggleBtn.addEventListener("click", () => {
+    const isHidden = els.headerDrawer.classList.toggle("hidden");
+    els.menuToggleBtn.setAttribute("aria-expanded", String(!isHidden));
+  });
+}
+
 els.themeToggle.addEventListener("click", toggleTheme);
 els.searchInput.addEventListener("input", (e) => {
   state.searchQuery = e.target.value;
