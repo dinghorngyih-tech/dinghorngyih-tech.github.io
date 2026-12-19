@@ -4,6 +4,21 @@
   "lastUpdated": "2026-12-19",
   "announcements": [
     {
+      "id": "ann-006",
+      "title": "國中理化實驗一頁圖解：電解水（2H₂O → 2H₂↑ + O₂↑）",
+      "category": "教學資源",
+      "pinned": true,
+      "date": "2026-12-19",
+      "author": "丁丁老師",
+      "tags": ["電解水", "國中理化", "實驗圖解"],
+      "summary": "整理「電解水」實驗 6 步驟向量圖解、藥品器材與正氧負氫考試重點，點擊圖卡即可放大檢視！",
+      "content": [
+        "幫大家整理好國中理化 **電解水（Electrolysis of Water）** 的一頁式實驗圖解，歡迎課前預習或課後複習使用！",
+        "- **實驗圖解網頁**：[https://dinghorngyih-tech.github.io/chem/electrolysis.html](https://dinghorngyih-tech.github.io/chem/electrolysis.html)",
+        "- **內容包含**：6 步驟圖解（點擊可放大）、正氧負氫檢驗方法、氣體體積比 2:1 與常見考點整理。"
+      ]
+    },
+    {
       "id": "ann-005",
       "title": "Antigravity 製作的新接龍遊戲上線！歡迎試玩",
       "category": "作品分享",
