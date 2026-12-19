@@ -4,21 +4,6 @@
   "lastUpdated": "2026-12-19",
   "announcements": [
     {
-      "id": "ann-007",
-      "title": "退休金提領模擬器（溫暖洋流版）｜手機隨手測",
-      "category": "理財工具",
-      "pinned": true,
-      "date": "2026-12-19",
-      "author": "丁丁老師",
-      "tags": ["退休金", "理財試算", "手機工具"],
-      "summary": "專為手機設計的退休金提領互動圖表！即時模擬 1,000 次市場波動，一鍵試算退休成功率、現金流與 4% 安全提領率。",
-      "content": [
-        "這是一個專為手機「隨手測」打造的 **退休金提領模擬器（溫暖洋流版）**，歡迎大家試玩看看！",
-        "- **試算網址**：[https://dinghorngyih-tech.github.io/tools/retirement.html](https://dinghorngyih-tech.github.io/tools/retirement.html)",
-        "- **主要功能**：滑動調整年齡、本金、每月投入與退休花費，即時跑出 1,000 次蒙地卡羅模擬（牛市／一般／股災），並提供現金流分析與系統診斷建議。"
-      ]
-    },
-    {
       "id": "ann-006",
       "title": "國中理化實驗一頁圖解：電解水（2H₂O → 2H₂↑ + O₂↑）",
       "category": "教學資源",

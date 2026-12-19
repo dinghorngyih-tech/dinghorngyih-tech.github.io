@@ -1,9 +1,14 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 公告集合：必須登入才可讀取；僅限指定管理員帳號可新增、修改、刪除
+    // 公告集合：僅限 @ms.mingdao.edu.tw 帳號或管理員登入讀取；僅管理員可發文與刪文
     match /announcements/{docId} {
-      allow read: if request.auth != null;
+      allow read: if request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email in ["dinghorngyi@gmail.com"]
+          || request.auth.token.email.matches('.*@ms\\.mingdao\\.edu\\.tw$')
+        );
       allow create, update, delete: if request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in [

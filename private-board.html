@@ -290,7 +290,7 @@
     <!-- 1. 登入畫面 -->
     <section id="auth-section" class="auth-wrap card">
       <h2 style="margin:0 0 6px;font-size:1.25rem;">請先登入查看公告</h2>
-      <p style="margin:0 0 18px;font-size:0.88rem;color:var(--text-sub);">本公告欄僅限已授權成員瀏覽。</p>
+      <p style="margin:0 0 18px;font-size:0.88rem;color:var(--text-sub);">僅限 <strong>@ms.mingdao.edu.tw</strong> 帳號或管理員瀏覽。</p>
 
       <div id="auth-error" class="error-msg hidden"></div>
 
@@ -407,6 +407,17 @@
     const ADMIN_EMAILS = [
       "dinghorngyi@gmail.com",
     ];
+
+    // 3. 允許進入瀏覽的 Email 網域
+    const ALLOWED_DOMAINS = [
+      "@ms.mingdao.edu.tw",
+    ];
+
+    function isAllowedUser(email) {
+      if (!email) return false;
+      const lower = email.toLowerCase();
+      return ADMIN_EMAILS.includes(lower) || ALLOWED_DOMAINS.some((d) => lower.endsWith(d));
+    }
     // =========================================================
 
     const isConfigured = FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
@@ -580,7 +591,13 @@
           return;
         }
 
-        const isAdmin = ADMIN_EMAILS.includes(user.email);
+        if (!isAllowedUser(user.email)) {
+          showError(`帳號 ${user.email} 不在授權名單內，請改用 @ms.mingdao.edu.tw 帳號登入。`);
+          signOut(auth);
+          return;
+        }
+
+        const isAdmin = ADMIN_EMAILS.includes((user.email || "").toLowerCase());
         authSection.classList.add("hidden");
         boardSection.classList.remove("hidden");
         userBar.classList.remove("hidden");
