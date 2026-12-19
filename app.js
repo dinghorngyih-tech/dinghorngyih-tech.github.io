@@ -602,16 +602,36 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// --- 公開活動倒數計時器（到期自動隱藏） ---
+// --- 公開活動日曆倒數（無秒數、最快到來置頂、撕頁翻頁模式） ---
 let countdownIntervalId = null;
+let activeCalendarIdx = 0;
+
+function getActiveCountdowns() {
+  const now = Date.now();
+  return state.countdowns
+    .map((item) => ({ ...item, _ts: Date.parse(item.target) }))
+    .filter((item) => !Number.isNaN(item._ts) && item._ts > now)
+    .sort((a, b) => a._ts - b._ts);
+}
+
+function flipCalendarTo(nextIdx) {
+  const sheet = els.countdownGrid?.querySelector(".calendar-sheet");
+  if (!sheet) {
+    activeCalendarIdx = nextIdx;
+    renderCountdowns();
+    return;
+  }
+  sheet.classList.add("is-tearing");
+  setTimeout(() => {
+    activeCalendarIdx = nextIdx;
+    renderCountdowns();
+  }, 240);
+}
 
 function renderCountdowns() {
   if (!els.countdownSection || !els.countdownGrid) return;
   const now = Date.now();
-  const active = state.countdowns.filter((item) => {
-    const t = Date.parse(item.target);
-    return !Number.isNaN(t) && t > now;
-  });
+  const active = getActiveCountdowns();
 
   if (active.length === 0) {
     els.countdownSection.classList.add("hidden");
@@ -623,38 +643,90 @@ function renderCountdowns() {
     return;
   }
 
+  if (activeCalendarIdx >= active.length) {
+    activeCalendarIdx = 0;
+  }
+
+  const current = active[activeCalendarIdx];
+  const diff = Math.max(0, current._ts - now);
+  const totalMin = Math.floor(diff / 60000);
+  const days = Math.floor(totalMin / 1440);
+  const hours = String(Math.floor((totalMin % 1440) / 60)).padStart(2, "0");
+  const mins = String(totalMin % 60).padStart(2, "0");
+
   els.countdownSection.classList.remove("hidden");
-  els.countdownGrid.innerHTML = active
-    .map((item) => {
-      const diff = Math.max(0, Date.parse(item.target) - now);
-      const totalSec = Math.floor(diff / 1000);
-      const days = Math.floor(totalSec / 86400);
-      const hours = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
-      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
-      const secs = String(totalSec % 60).padStart(2, "0");
-      return `
-        <div class="countdown-card">
-          <div class="countdown-top">
-            <span class="countdown-name">${escapeHtml(item.icon || "⏳")} ${escapeHtml(item.title)}</span>
-            <span class="countdown-date">${escapeHtml(item.dateLabel || "")}</span>
+  els.countdownGrid.innerHTML = `
+    <div class="calendar-stack">
+      <div class="calendar-sheet">
+        <div class="calendar-header">
+          <div class="calendar-rings">
+            <span class="cal-ring" aria-hidden="true"></span>
+            <span class="cal-header-date">${escapeHtml(current.dateLabel || "")}</span>
           </div>
-          <div class="countdown-timer">
-            <span class="cd-num">${days}</span><span class="cd-unit">天</span>
-            <span class="cd-num">${hours}</span><span class="cd-unit">時</span>
-            <span class="cd-num">${mins}</span><span class="cd-unit">分</span>
-            <span class="cd-num">${secs}</span><span class="cd-unit">秒</span>
+          <span style="font-size:0.78rem;opacity:0.9;">第 ${activeCalendarIdx + 1} / ${active.length} 頁</span>
+          ${active.length > 1 ? '<button id="cal-next-btn" class="cal-flip-btn" type="button">翻看下一張 ↻</button>' : ""}
+        </div>
+        <div class="calendar-tear-line" aria-hidden="true"></div>
+        <div class="calendar-body">
+          <div class="calendar-event-info">
+            <div class="calendar-emoji" aria-hidden="true">${escapeHtml(current.icon || "📅")}</div>
+            <div>
+              <h3 class="calendar-event-title">${escapeHtml(current.title)}</h3>
+              <p class="calendar-event-sub">${activeCalendarIdx === 0 ? "最快到來的活動 · 結束後自動撕除" : "預覽後續活動日曆"}</p>
+            </div>
+          </div>
+          <div class="flip-digits" aria-label="剩餘時間">
+            <div class="flip-unit">
+              <div class="flip-box">${days}</div>
+              <span class="flip-label">天</span>
+            </div>
+            <div class="flip-unit">
+              <div class="flip-box">${hours}</div>
+              <span class="flip-label">時</span>
+            </div>
+            <div class="flip-unit">
+              <div class="flip-box">${mins}</div>
+              <span class="flip-label">分</span>
+            </div>
           </div>
         </div>
-      `;
-    })
-    .join("");
+      </div>
+    </div>
+    ${
+      active.length > 1
+        ? `<div class="calendar-queue" role="group" aria-label="選擇要翻看的活動日曆">
+            ${active
+              .map((item, idx) => {
+                const d = Math.floor(Math.max(0, item._ts - now) / 86400000);
+                return `<button type="button" class="cal-queue-pill${idx === activeCalendarIdx ? " active" : ""}" data-cal-idx="${idx}">${escapeHtml(item.icon || "📅")} ${escapeHtml(item.title)}（${d}天）</button>`;
+              })
+              .join("")}
+          </div>`
+        : ""
+    }
+  `;
+
+  const nextBtn = document.getElementById("cal-next-btn");
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      flipCalendarTo((activeCalendarIdx + 1) % active.length);
+    });
+  }
+
+  els.countdownGrid.querySelectorAll("[data-cal-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.calIdx);
+      if (idx !== activeCalendarIdx) flipCalendarTo(idx);
+    });
+  });
 }
 
 function startCountdowns() {
   if (countdownIntervalId) clearInterval(countdownIntervalId);
+  activeCalendarIdx = 0;
   renderCountdowns();
   if (state.countdowns.length > 0) {
-    countdownIntervalId = setInterval(renderCountdowns, 1000);
+    countdownIntervalId = setInterval(renderCountdowns, 15000);
   }
 }
 

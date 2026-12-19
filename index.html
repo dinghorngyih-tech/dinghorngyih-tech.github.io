@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
@@ -76,13 +76,13 @@
 
     <div id="status-bar" class="status-bar" aria-live="polite"></div>
 
-    <!-- 公開活動倒數卡片區（到期自動隱藏） -->
-    <section id="countdown-section" class="board-section hidden" aria-label="活動倒數計時">
+    <!-- 公開活動倒數日曆（撕頁翻頁模式，到期自動撕除） -->
+    <section id="countdown-section" class="board-section hidden" aria-label="活動倒數日曆">
       <div class="section-heading">
         <span class="countdown-dot" aria-hidden="true"></span>
-        <h2>重要日子倒數</h2>
+        <h2>重要日子倒數日曆</h2>
       </div>
-      <div id="countdown-grid" class="countdown-grid"></div>
+      <div id="countdown-grid" class="calendar-stage"></div>
     </section>
 
     <!-- 加密專屬公告鎖頭區（未登入時顯示，登入後自動隱藏並改顯示真正的專屬公告） -->
@@ -244,6 +244,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="app.js?v=8"></script>
 </body>
 </html>
