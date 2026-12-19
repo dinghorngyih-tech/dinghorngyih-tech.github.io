@@ -173,10 +173,20 @@
         <span class="badge badge-lock">🔒 會員專屬驗證</span>
         <button id="auth-modal-close" class="icon-btn" type="button" aria-label="關閉登入視窗">✕</button>
       </div>
-      <h2 id="auth-modal-title" class="modal-title" style="font-size:1.2rem;">登入查看加密公告</h2>
-      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-muted);">僅限 <strong>@ms.mingdao.edu.tw</strong> 帳號或管理員登入解鎖。</p>
+      <h2 id="auth-modal-title" class="modal-title" style="font-size:1.2rem;">登入或輸入通關密語</h2>
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-muted);">輸入通關密語，或使用 <strong>@ms.mingdao.edu.tw</strong> 帳號登入解鎖。</p>
 
       <div id="auth-error" class="auth-error hidden"></div>
+
+      <!-- 方式 1：通關密語解鎖 -->
+      <form id="passcode-form" class="auth-form" style="margin-bottom:14px;">
+        <div style="display:flex;gap:8px;">
+          <input id="passcode-input" class="auth-input" type="password" required placeholder="🔑 輸入通關密語..." style="flex:1;" />
+          <button class="btn-primary-sm" type="submit" style="padding:0 16px;white-space:nowrap;">解鎖</button>
+        </div>
+      </form>
+
+      <div class="auth-divider">或使用會員帳號登入</div>
 
       <button id="google-login-btn" class="btn-primary-full" type="button">
         使用 Google 帳號一鍵登入
@@ -222,6 +232,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=4"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>

@@ -41,10 +41,12 @@ function isAllowedUser(email) {
 const state = {
   publicAnnouncements: [],
   privateAnnouncements: [],
+  passcodeAnnouncements: [],
   selectedCategory: "全部",
   searchQuery: "",
   currentUser: null,
   isAdmin: false,
+  passcodeUnlocked: false,
 };
 
 const els = {
@@ -159,7 +161,10 @@ function renderContentBlocks(lines) {
 }
 
 function getAllAnnouncements() {
-  return [...state.privateAnnouncements, ...state.publicAnnouncements];
+  if (state.currentUser) {
+    return [...state.privateAnnouncements, ...state.publicAnnouncements];
+  }
+  return [...state.passcodeAnnouncements, ...state.publicAnnouncements];
 }
 
 // --- 渲染分類與卡片 ---
@@ -253,9 +258,10 @@ function renderBoard() {
   els.pinnedSection.classList.toggle("hidden", pinned.length === 0);
   els.regularSection.classList.toggle("hidden", regular.length === 0);
   els.emptyState.classList.toggle("hidden", filtered.length > 0);
-  els.lockedSection.classList.toggle("hidden", Boolean(state.currentUser));
+  const isUnlocked = Boolean(state.currentUser || state.passcodeUnlocked);
+  els.lockedSection.classList.toggle("hidden", isUnlocked);
 
-  els.statusBar.textContent = `目前顯示 ${filtered.length} 則公告（共 ${all.length} 則${state.currentUser ? "，含專屬公告" : ""}）`;
+  els.statusBar.textContent = `目前顯示 ${filtered.length} 則公告（共 ${all.length} 則${isUnlocked ? "，含專屬公告" : ""}）`;
 }
 
 // --- 詳情彈窗 ---
@@ -363,10 +369,78 @@ function showAuthError(msg) {
 els.authHeaderBtn.addEventListener("click", () => {
   if (state.currentUser) {
     signOut(auth);
+  } else if (state.passcodeUnlocked) {
+    state.passcodeUnlocked = false;
+    state.passcodeAnnouncements = [];
+    sessionStorage.removeItem("board-passcode-items");
+    els.authHeaderBtn.textContent = "🔒 專屬登入";
+    renderCategories();
+    renderBoard();
   } else {
     openAuthModal();
   }
 });
+
+// --- 方式 1：AES-256-GCM 通關密語解密 ---
+async function unlockWithPasscode(passcode) {
+  const res = await fetch("locked-announcements.json", { cache: "no-store" });
+  if (!res.ok) throw new Error("無法讀取加密公告檔");
+  const { salt, iv, cipher } = await res.json();
+  const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+  const km = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(passcode),
+    "PBKDF2",
+    false,
+    ["deriveKey"]
+  );
+  const key = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: fromB64(salt), iterations: 120000, hash: "SHA-256" },
+    km,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromB64(iv) }, key, fromB64(cipher));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+document.getElementById("passcode-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  els.authError.classList.add("hidden");
+  const input = document.getElementById("passcode-input");
+  const passcode = input.value.trim();
+  if (!passcode) return;
+
+  try {
+    const items = await unlockWithPasscode(passcode);
+    state.passcodeUnlocked = true;
+    state.passcodeAnnouncements = items;
+    sessionStorage.setItem("board-passcode-items", JSON.stringify(items));
+    if (!state.currentUser) {
+      els.authHeaderBtn.textContent = "🔓 已用密語解鎖（鎖定）";
+    }
+    input.value = "";
+    closeAuthModal();
+    renderCategories();
+    renderBoard();
+  } catch (_) {
+    showAuthError("通關密語錯誤，請再試一次。");
+  }
+});
+
+// 還原同一瀏覽分頁已解鎖的密語內容
+try {
+  const cachedUnlocked = sessionStorage.getItem("board-passcode-items");
+  if (cachedUnlocked) {
+    state.passcodeUnlocked = true;
+    state.passcodeAnnouncements = JSON.parse(cachedUnlocked);
+    if (!state.currentUser) {
+      els.authHeaderBtn.textContent = "🔓 已用密語解鎖（鎖定）";
+    }
+  }
+} catch (_) {}
 
 els.unlockCardBtn.addEventListener("click", openAuthModal);
 els.authModalClose.addEventListener("click", closeAuthModal);
