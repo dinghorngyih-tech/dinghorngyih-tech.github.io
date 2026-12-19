@@ -282,6 +282,12 @@ function renderBoard() {
   const isUnlocked = Boolean(state.currentUser || state.passcodeUnlocked);
   els.lockedSection.classList.toggle("hidden", isUnlocked);
 
+  const mainEl = document.querySelector(".main-content");
+  if (mainEl) {
+    const isFiltering = state.selectedCategory !== "全部" || state.searchQuery.trim() !== "";
+    mainEl.classList.toggle("is-filtering", isFiltering);
+  }
+
   els.statusBar.textContent = `目前顯示 ${filtered.length} 則公告（共 ${all.length} 則${isUnlocked ? "，含專屬公告" : ""}）`;
 }
 

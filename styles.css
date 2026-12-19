@@ -190,7 +190,26 @@ body {
   flex: 1;
   padding-top: 28px;
   padding-bottom: 48px;
+  display: flex;
+  flex-direction: column;
 }
+
+.main-content .toolbar { order: 1; }
+.main-content .admin-toolbar { order: 2; }
+.main-content .status-bar { order: 3; }
+.main-content #countdown-section { order: 4; }
+.main-content #locked-section { order: 5; }
+.main-content #pinned-section { order: 6; }
+.main-content #regular-section { order: 7; }
+.main-content #empty-state,
+.main-content #error-state { order: 8; }
+
+/* 篩選特定分類或搜尋時，將公告自動移至倒數上方 */
+.main-content.is-filtering #pinned-section { order: 4; }
+.main-content.is-filtering #regular-section { order: 5; }
+.main-content.is-filtering #empty-state { order: 6; }
+.main-content.is-filtering #countdown-section { order: 7; }
+.main-content.is-filtering #locked-section { order: 8; }
 
 .toolbar {
   display: flex;
