@@ -996,16 +996,23 @@ body {
   }
 
   .header-inner {
-    align-items: flex-start;
-    gap: 12px;
-    padding-top: 14px;
-    padding-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-top: 12px;
+    padding-bottom: 12px;
   }
 
   .brand {
+    width: 100%;
     gap: 12px;
     min-width: 0;
-    flex: 1;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .brand-icon {
