@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
@@ -28,6 +28,7 @@
 
       <div class="header-actions">
         <span id="last-updated-badge" class="meta-pill" title="最後更新日期"></span>
+        <button id="auth-header-btn" class="auth-pill-btn" type="button">🔒 專屬登入</button>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深色或淺色模式" title="切換主題">
           <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"></circle>
@@ -67,7 +68,39 @@
       <div id="category-filters" class="filter-pills" role="group" aria-label="依分類篩選"></div>
     </section>
 
+    <!-- 管理員快捷列（僅管理員登入後顯示） -->
+    <div id="admin-toolbar" class="admin-toolbar hidden">
+      <span>👋 歡迎管理員！你可以直接發布或刪除會員專屬公告。</span>
+      <button id="open-post-modal-btn" class="btn-primary-sm" type="button">✍️ 發布專屬公告</button>
+    </div>
+
     <div id="status-bar" class="status-bar" aria-live="polite"></div>
+
+    <!-- 加密專屬公告鎖頭區（未登入時顯示，登入後自動隱藏並改顯示真正的專屬公告） -->
+    <section id="locked-section" class="board-section" aria-label="會員專屬公告">
+      <div class="section-heading">
+        <span class="lock-dot" aria-hidden="true"></span>
+        <h2>專屬加密公告</h2>
+      </div>
+      <div class="cards-grid">
+        <button id="unlock-card-btn" type="button" class="card is-locked">
+          <div class="card-top">
+            <div class="card-badges">
+              <span class="badge badge-lock">🔒 需登入解鎖</span>
+            </div>
+            <span class="card-date">專屬內容</span>
+          </div>
+          <h3 class="card-title">會員專屬公告（含退休金提領模擬器等內容）</h3>
+          <p class="card-summary">此區塊內容已受 Firebase 安全規則加密保護，僅限 @ms.mingdao.edu.tw 帳號或授權管理員登入後瀏覽。</p>
+          <div class="card-footer">
+            <div class="card-tags">
+              <span class="tag">#@ms.mingdao.edu.tw</span>
+            </div>
+            <span class="read-more">點擊登入解鎖 →</span>
+          </div>
+        </button>
+      </div>
+    </section>
 
     <section id="pinned-section" class="board-section hidden" aria-label="置頂公告">
       <div class="section-heading">
@@ -98,7 +131,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>由靜態公告板驅動 · 可直接部署於 GitHub Pages</p>
+      <p>丁丁的下半場 · 部署於 GitHub Pages</p>
     </div>
   </footer>
 
@@ -109,6 +142,7 @@
         <div class="modal-meta-top">
           <span id="modal-category" class="badge"></span>
           <span id="modal-pinned" class="badge badge-pin hidden">置頂</span>
+          <span id="modal-private" class="badge badge-lock hidden">🔒 專屬</span>
         </div>
         <button id="modal-close" class="icon-btn" type="button" aria-label="關閉視窗">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -132,6 +166,62 @@
     </div>
   </div>
 
-  <script src="app.js"></script>
+  <!-- 登入彈窗 -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card" style="max-width: 420px;">
+      <div class="modal-header">
+        <span class="badge badge-lock">🔒 會員專屬驗證</span>
+        <button id="auth-modal-close" class="icon-btn" type="button" aria-label="關閉登入視窗">✕</button>
+      </div>
+      <h2 id="auth-modal-title" class="modal-title" style="font-size:1.2rem;">登入查看加密公告</h2>
+      <p style="margin:0 0 14px;font-size:0.86rem;color:var(--text-muted);">僅限 <strong>@ms.mingdao.edu.tw</strong> 帳號或管理員登入解鎖。</p>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+
+      <button id="google-login-btn" class="btn-primary-full" type="button">
+        使用 Google 帳號一鍵登入
+      </button>
+
+      <div class="auth-divider">或使用 Email / 密碼</div>
+
+      <form id="email-login-form" class="auth-form">
+        <input id="login-email" class="auth-input" type="email" required placeholder="name@ms.mingdao.edu.tw" />
+        <input id="login-password" class="auth-input" type="password" required minlength="6" placeholder="密碼（至少 6 碼）" />
+        <div style="display:flex;gap:8px;">
+          <button class="btn-secondary" type="submit" style="flex:1;">Email 登入</button>
+          <button id="register-btn" class="btn-secondary" type="button" style="flex:1;">註冊帳號</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 管理員發文彈窗 -->
+  <div id="post-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
+    <div class="modal-card" style="max-width: 520px;">
+      <div class="modal-header">
+        <span class="badge">✍️ 管理員發文</span>
+        <button id="post-modal-close" class="icon-btn" type="button" aria-label="關閉發文視窗">✕</button>
+      </div>
+      <h2 id="post-modal-title" class="modal-title" style="font-size:1.2rem;">發布會員專屬公告</h2>
+      <form id="post-form" class="auth-form">
+        <input id="post-title" class="auth-input" type="text" required placeholder="公告標題" />
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <select id="post-category" class="auth-input" style="flex:1;min-width:140px;">
+            <option value="重要通知">重要通知</option>
+            <option value="教學資源">教學資源</option>
+            <option value="理財工具">理財工具</option>
+            <option value="作業提醒">作業提醒</option>
+          </select>
+          <label style="font-size:0.88rem;display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input id="post-pinned" type="checkbox" checked /> 設為置頂
+          </label>
+        </div>
+        <textarea id="post-body" class="auth-input" rows="4" required placeholder="輸入公告內容與連結網址..."></textarea>
+        <button class="btn-primary-full" type="submit">立即發布至專屬公告</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="app.js?v=4"></script>
 </body>
 </html>
