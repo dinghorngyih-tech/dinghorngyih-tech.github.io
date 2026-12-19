@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>國中化學實驗一頁圖解｜電解水</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --border: #cbd5e1;
+      --primary: #0284c7;
+      --primary-soft: #e0f2fe;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Noto Sans TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .site-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .exp-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .formula-pill {
+      background: var(--primary-soft);
+      color: #0369a1;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--surface-soft);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 18px 40px;
+    }
+
+    /* Info Strip */
+    .info-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .reagents-list {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+    }
+
+    .reagent-label {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 4px;
+    }
+
+    .chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 500;
+    }
+
+    .hint-text {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    /* 6-Step Grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .step-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+      box-shadow: 0 10px 24px rgba(2, 132, 199, 0.12);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .svg-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+    }
+
+    .svg-box svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .step-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-sub);
+    }
+
+    .step-desc strong {
+      color: var(--text);
+    }
+
+    /* Key Takeaways */
+    .summary-box {
+      margin-top: 18px;
+      background: var(--accent-soft);
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .summary-item {
+      font-size: 0.9rem;
+      color: #78350f;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 0.94rem;
+      margin-bottom: 2px;
+      color: #92400e;
+    }
+
+    /* Lightbox Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-content {
+      background: var(--surface);
+      border-radius: 18px;
+      max-width: 720px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .modal-svg {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      aspect-ratio: 4 / 3;
+    }
+
+    .modal-svg svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 1rem;
+      color: var(--text-sub);
+    }
+
+    @media (max-width: 960px) {
+      .steps-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .exp-title {
+        font-size: 1.08rem;
+      }
+
+      .steps-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .container {
+        padding: 14px 14px calc(28px + env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-group">
+        <span class="site-badge">國中理化實驗一頁圖解</span>
+        <h1 class="exp-title">實驗：電解水（Electrolysis of Water）</h1>
+        <span class="formula-pill">2H₂O → 2H₂↑ + O₂↑</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="fullscreen-btn" class="btn" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          全螢幕
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="info-strip" aria-label="藥品與器材">
+      <div class="reagents-list">
+        <span class="reagent-label">藥品與器材：</span>
+        <span class="chip">蒸餾水 100 mL</span>
+        <span class="chip">氫氧化鈉 (NaOH) 少許（助導電）</span>
+        <span class="chip">直流電源 (6V~9V)</span>
+        <span class="chip">石墨碳棒電極 ×2</span>
+        <span class="chip">試管 ×2</span>
+        <span class="chip">線香與火柴</span>
+      </div>
+      <span class="hint-text">💡 點擊任一步驟圖卡可放大檢視</span>
+    </section>
+
+    <section class="steps-grid" aria-label="實驗步驟圖解">
+      <!-- Step 1 -->
+      <article class="step-card" data-step="1">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h2 class="step-title">配製導電水溶液</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Beaker -->
+            <path d="M90 70 L90 195 Q90 205 100 205 L220 205 Q230 205 230 195 L230 70" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+            <path d="M84 70 L236 70" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+            <!-- Water level -->
+            <path d="M92 120 Q125 114 160 120 T228 120 L228 195 Q228 203 220 203 L100 203 Q92 203 92 195 Z" fill="#7dd3fc" opacity="0.65"/>
+            <!-- Stirring rod -->
+            <line x1="185" y1="35" x2="135" y2="185" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+            <!-- NaOH crystals dropping -->
+            <polygon points="145,42 153,46 150,54 142,50" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <polygon points="158,60 165,64 161,71 154,67" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+            <circle cx="152" cy="88" r="3.5" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+            <!-- Labels -->
+            <text x="148" y="30" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">加入少許 NaOH</text>
+            <text x="160" y="165" font-size="13" font-weight="700" fill="#0369a1" text-anchor="middle">增加水的導電度</text>
+          </svg>
+        </div>
+        <p class="step-desc">純水幾乎不導電，在水中加入少許<strong>氫氧化鈉（NaOH）</strong>攪拌溶解，幫助導電。</p>
+      </article>
+
+      <!-- Step 2 -->
+      <article class="step-card" data-step="2">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h2 class="step-title">裝置電極與集氣試管</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Electrolytic cell -->
+            <rect x="70" y="125" width="180" height="80" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="3"/>
+            <line x1="72" y1="145" x2="248" y2="145" stroke="#0284c7" stroke-width="2" stroke-dasharray="5,3"/>
+            <!-- Left test tube (full of water, inverted) -->
+            <path d="M100 175 L100 55 A18 18 0 0 1 136 55 L136 175" fill="#7dd3fc" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+            <!-- Right test tube (full of water, inverted) -->
+            <path d="M184 175 L184 55 A18 18 0 0 1 220 55 L220 175" fill="#7dd3fc" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+            <!-- Carbon electrodes -->
+            <rect x="113" y="140" width="10" height="58" rx="2" fill="#334155"/>
+            <rect x="197" y="140" width="10" height="58" rx="2" fill="#334155"/>
+            <!-- Labels -->
+            <text x="160" y="224" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">試管先裝滿水溶液再倒立於電極上</text>
+            <text x="64" y="110" font-size="12" font-weight="600" fill="#334155">碳棒</text>
+            <line x1="88" y1="114" x2="112" y2="150" stroke="#64748b" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <p class="step-desc">將兩支裝滿溶液的試管倒立於槽中，分別罩住兩支<strong>石墨碳棒電極</strong>，防止氣體漏出。</p>
+      </article>
+
+      <!-- Step 3 -->
+      <article class="step-card" data-step="3">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <h2 class="step-title">連接直流電源通電</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Power supply -->
+            <rect x="105" y="18" width="110" height="48" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <text x="160" y="40" font-size="12" font-weight="700" fill="#f8fafc" text-anchor="middle">直流電源 (DC)</text>
+            <circle cx="128" cy="54" r="5" fill="#ef4444"/>
+            <text x="128" y="57" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">+</text>
+            <circle cx="192" cy="54" r="5" fill="#3b82f6"/>
+            <text x="192" y="57" font-size="9" font-weight="700" fill="#fff" text-anchor="middle">-</text>
+            <!-- Wires -->
+            <path d="M128 66 L128 92 L92 92 L92 185 L113 185" fill="none" stroke="#ef4444" stroke-width="3"/>
+            <path d="M192 66 L192 92 L228 92 L228 185 L207 185" fill="none" stroke="#2563eb" stroke-width="3"/>
+            <!-- Cell -->
+            <rect x="75" y="140" width="170" height="68" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+            <rect x="113" y="150" width="10" height="48" fill="#334155"/>
+            <rect x="197" y="150" width="10" height="48" fill="#334155"/>
+            <!-- Bubbles -->
+            <circle cx="118" cy="142" r="2.5" fill="#fff"/>
+            <circle cx="198" cy="142" r="3" fill="#fff"/>
+            <circle cx="204" cy="135" r="2.5" fill="#fff"/>
+            <!-- Labels -->
+            <text x="68" y="128" font-size="12" font-weight="700" fill="#dc2626">正極 (+)</text>
+            <text x="205" y="128" font-size="12" font-weight="700" fill="#2563eb">負極 (-)</text>
+          </svg>
+        </div>
+        <p class="step-desc">將兩電極分別接上<strong>直流電源</strong>正極與負極（不可用交流電），打開電源開始產生氣泡。</p>
+      </article>
+
+      <!-- Step 4 -->
+      <article class="step-card" data-step="4">
+        <div class="step-header">
+          <span class="step-num">4</span>
+          <h2 class="step-title">觀察氣體體積比 2 : 1</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Cell -->
+            <rect x="70" y="140" width="180" height="65" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+            <!-- Positive tube (O2 = 1 part gas) -->
+            <path d="M100 175 L100 50 A18 18 0 0 1 136 50 L136 175" fill="#7dd3fc" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M101 82 L101 50 A17 17 0 0 1 135 50 L135 82 Z" fill="#fef3c7"/>
+            <!-- Negative tube (H2 = 2 parts gas) -->
+            <path d="M184 175 L184 50 A18 18 0 0 1 220 50 L220 175" fill="#7dd3fc" fill-opacity="0.7" stroke="#0f172a" stroke-width="2.5"/>
+            <path d="M185 118 L185 50 A17 17 0 0 1 219 50 L219 118 Z" fill="#dbeafe"/>
+            <!-- Electrodes -->
+            <rect x="113" y="150" width="10" height="45" fill="#334155"/>
+            <rect x="197" y="150" width="10" height="45" fill="#334155"/>
+            <!-- Labels -->
+            <text x="118" y="68" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">O₂</text>
+            <text x="118" y="25" font-size="12" font-weight="700" fill="#dc2626" text-anchor="middle">正極 (1份)</text>
+            <text x="202" y="84" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">H₂</text>
+            <text x="202" y="25" font-size="12" font-weight="700" fill="#2563eb" text-anchor="middle">負極 (2份)</text>
+            <!-- Ratio bracket -->
+            <text x="160" y="226" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">負極(H₂) : 正極(O₂) = 2 : 1</text>
+          </svg>
+        </div>
+        <p class="step-desc">收集一段時間後，<strong>負極氣體體積約為正極的 2 倍</strong>（H₂ : O₂ = 2 : 1）。</p>
+      </article>
+
+      <!-- Step 5 -->
+      <article class="step-card" data-step="5">
+        <div class="step-header">
+          <span class="step-num">5</span>
+          <h2 class="step-title">檢驗正極氣體（氧氣）</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Tube upright with stopper removed -->
+            <path d="M135 55 L135 175 A25 25 0 0 0 185 175 L185 55" fill="#fef3c7" fill-opacity="0.7" stroke="#0f172a" stroke-width="3"/>
+            <ellipse cx="160" cy="55" rx="25" ry="6" fill="#fef9c3" stroke="#0f172a" stroke-width="2.5"/>
+            <!-- Incense stick -->
+            <line x1="160" y1="15" x2="160" y2="135" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+            <!-- Bright flame -->
+            <path d="M160 118 Q174 132 160 148 Q146 132 160 118 Z" fill="#f97316"/>
+            <path d="M160 125 Q167 134 160 143 Q153 134 160 125 Z" fill="#fde047"/>
+            <!-- Glow rays -->
+            <line x1="138" y1="135" x2="128" y2="135" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="182" y1="135" x2="192" y2="135" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="143" y1="118" x2="135" y2="110" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="177" y1="118" x2="185" y2="110" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Labels -->
+            <text x="160" y="222" font-size="13" font-weight="700" fill="#b45309" text-anchor="middle">餘燼線香「復燃」→ 氧氣 (O₂)</text>
+          </svg>
+        </div>
+        <p class="step-desc">將帶有餘燼的<strong>線香</strong>伸入正極試管內，線香<strong>復燃</strong>，證明具助燃性，為<strong>氧氣（O₂）</strong>。</p>
+      </article>
+
+      <!-- Step 6 -->
+      <article class="step-card" data-step="6">
+        <div class="step-header">
+          <span class="step-num">6</span>
+          <h2 class="step-title">檢驗負極氣體（氫氣）</h2>
+        </div>
+        <div class="svg-box">
+          <svg viewBox="0 0 320 240" xmlns="http://www.w3.org/2000/svg">
+            <!-- Tube tilted slightly -->
+            <path d="M125 65 L125 180 A25 25 0 0 0 175 180 L175 65" fill="#dbeafe" fill-opacity="0.7" stroke="#0f172a" stroke-width="3"/>
+            <ellipse cx="150" cy="65" rx="25" ry="6" fill="#eff6ff" stroke="#0f172a" stroke-width="2.5"/>
+            <!-- Matchstick near mouth -->
+            <line x1="225" y1="35" x2="172" y2="62" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M168 50 Q180 58 172 70 Q162 62 168 50 Z" fill="#ef4444"/>
+            <!-- Pop burst -->
+            <polygon points="150,42 156,52 166,46 160,57 170,63 158,64 156,75 149,64 138,67 144,57 135,50 146,51" fill="#fde047" stroke="#ea580c" stroke-width="1.5"/>
+            <!-- Labels -->
+            <text x="150" y="32" font-size="14" font-weight="800" fill="#dc2626" text-anchor="middle">POP! 爆鳴聲</text>
+            <text x="160" y="222" font-size="13" font-weight="700" fill="#1d4ed8" text-anchor="middle">點燃產生爆鳴聲 → 氫氣 (H₂)</text>
+          </svg>
+        </div>
+        <p class="step-desc">將點燃的火柴靠近負極試管口，會產生輕微<strong>爆鳴聲</strong>，證明具可燃性，為<strong>氫氣（H₂）</strong>。</p>
+      </article>
+    </section>
+
+    <section class="summary-box" aria-label="考試重點整理">
+      <div class="summary-item">
+        <strong>🔑 口訣記憶：正氧負氫</strong>
+        正極（＋）產生氧氣（O₂），負極（－）產生氫氣（H₂）。
+      </div>
+      <div class="summary-item">
+        <strong>📏 體積比與莫耳數比</strong>
+        氫氣體積：氧氣體積 ＝ 2 : 1；分子數比 ＝ 2 : 1；質量比 ＝ 1 : 8。
+      </div>
+      <div class="summary-item">
+        <strong>⚡ 為什麼要加氫氧化鈉？</strong>
+        純水導電性極差，加入 NaOH 可增加水中離子濃度，加速電解進行。
+      </div>
+    </section>
+  </main>
+
+  <!-- Zoom Modal -->
+  <div id="modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <div class="modal-top">
+        <h2 id="modal-title" class="modal-title"></h2>
+        <button id="modal-close" class="btn" type="button">關閉 ✕</button>
+      </div>
+      <div id="modal-svg" class="modal-svg"></div>
+      <p id="modal-desc" class="modal-desc"></p>
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalSvg = document.getElementById("modal-svg");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalClose = document.getElementById("modal-close");
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+
+    document.querySelectorAll(".step-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const num = card.querySelector(".step-num").textContent;
+        const title = card.querySelector(".step-title").textContent;
+        const svg = card.querySelector(".svg-box").innerHTML;
+        const desc = card.querySelector(".step-desc").innerHTML;
+
+        modalTitle.textContent = `步驟 ${num}：${title}`;
+        modalSvg.innerHTML = svg;
+        modalDesc.innerHTML = desc;
+        modal.classList.remove("hidden");
+      });
+    });
+
+    function closeModal() {
+      modal.classList.add("hidden");
+    }
+
+    modalClose.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    });
+  </script>
+</body>
+</html>
