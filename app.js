@@ -42,6 +42,7 @@ const state = {
   publicAnnouncements: [],
   privateAnnouncements: [],
   passcodeAnnouncements: [],
+  countdowns: [],
   selectedCategory: "全部",
   searchQuery: "",
   currentUser: null,
@@ -60,6 +61,8 @@ const els = {
   adminToolbar: document.getElementById("admin-toolbar"),
   openPostModalBtn: document.getElementById("open-post-modal-btn"),
   statusBar: document.getElementById("status-bar"),
+  countdownSection: document.getElementById("countdown-section"),
+  countdownGrid: document.getElementById("countdown-grid"),
   lockedSection: document.getElementById("locked-section"),
   unlockCardBtn: document.getElementById("unlock-card-btn"),
   pinnedSection: document.getElementById("pinned-section"),
@@ -328,6 +331,8 @@ async function loadPublicBoard() {
     }
 
     state.publicAnnouncements = Array.isArray(data.announcements) ? data.announcements : [];
+    state.countdowns = Array.isArray(data.countdowns) ? data.countdowns : [];
+    startCountdowns();
     renderCategories();
     renderBoard();
 
@@ -596,6 +601,62 @@ document.addEventListener("keydown", (e) => {
     if (!els.postModal.classList.contains("hidden")) els.postModal.classList.add("hidden");
   }
 });
+
+// --- 公開活動倒數計時器（到期自動隱藏） ---
+let countdownIntervalId = null;
+
+function renderCountdowns() {
+  if (!els.countdownSection || !els.countdownGrid) return;
+  const now = Date.now();
+  const active = state.countdowns.filter((item) => {
+    const t = Date.parse(item.target);
+    return !Number.isNaN(t) && t > now;
+  });
+
+  if (active.length === 0) {
+    els.countdownSection.classList.add("hidden");
+    els.countdownGrid.innerHTML = "";
+    if (countdownIntervalId) {
+      clearInterval(countdownIntervalId);
+      countdownIntervalId = null;
+    }
+    return;
+  }
+
+  els.countdownSection.classList.remove("hidden");
+  els.countdownGrid.innerHTML = active
+    .map((item) => {
+      const diff = Math.max(0, Date.parse(item.target) - now);
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = String(Math.floor((totalSec % 86400) / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const secs = String(totalSec % 60).padStart(2, "0");
+      return `
+        <div class="countdown-card">
+          <div class="countdown-top">
+            <span class="countdown-name">${escapeHtml(item.icon || "⏳")} ${escapeHtml(item.title)}</span>
+            <span class="countdown-date">${escapeHtml(item.dateLabel || "")}</span>
+          </div>
+          <div class="countdown-timer">
+            <span class="cd-num">${days}</span><span class="cd-unit">天</span>
+            <span class="cd-num">${hours}</span><span class="cd-unit">時</span>
+            <span class="cd-num">${mins}</span><span class="cd-unit">分</span>
+            <span class="cd-num">${secs}</span><span class="cd-unit">秒</span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
+function startCountdowns() {
+  if (countdownIntervalId) clearInterval(countdownIntervalId);
+  renderCountdowns();
+  if (state.countdowns.length > 0) {
+    countdownIntervalId = setInterval(renderCountdowns, 1000);
+  }
+}
 
 initTheme();
 loadPublicBoard();

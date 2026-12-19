@@ -2,6 +2,36 @@
   "boardTitle": "丁丁的下半場",
   "boardSubtitle": "珍惜已經俱足的因緣，不為尚未擁有的事物，辜負眼前的美好。",
   "lastUpdated": "2026-12-19",
+  "countdowns": [
+    {
+      "id": "cd-xmas",
+      "title": "聖誕夜",
+      "icon": "🎄",
+      "dateLabel": "2026.12.24",
+      "target": "2026-12-24T00:00:00+08:00"
+    },
+    {
+      "id": "cd-newyear",
+      "title": "跨年夜",
+      "icon": "🎆",
+      "dateLabel": "2027.01.01",
+      "target": "2027-01-01T00:00:00+08:00"
+    },
+    {
+      "id": "cd-cny",
+      "title": "除夕夜",
+      "icon": "🏮",
+      "dateLabel": "2027.02.06",
+      "target": "2027-02-06T00:00:00+08:00"
+    },
+    {
+      "id": "cd-school",
+      "title": "開學日",
+      "icon": "🎒",
+      "dateLabel": "2027.02.11",
+      "target": "2027-02-11T00:00:00+08:00"
+    }
+  ],
   "announcements": [
     {
       "id": "ann-006",
