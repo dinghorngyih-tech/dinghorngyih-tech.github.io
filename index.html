@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div class="page-bg" aria-hidden="true"></div>
@@ -28,6 +28,11 @@
 
       <div class="header-actions">
         <span id="last-updated-badge" class="meta-pill" title="最後更新日期"></span>
+        <div class="font-size-switch" role="group" aria-label="字體大小切換">
+          <button type="button" class="font-btn" data-font-size="sm" title="小字體">小</button>
+          <button type="button" class="font-btn active" data-font-size="md" title="中字體">中</button>
+          <button type="button" class="font-btn" data-font-size="lg" title="大字體">大</button>
+        </div>
         <button id="auth-header-btn" class="auth-pill-btn" type="button">🔒 專屬登入</button>
         <button id="theme-toggle" class="icon-btn" type="button" aria-label="切換深色或淺色模式" title="切換主題">
           <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -244,6 +249,6 @@
     </div>
   </div>
 
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

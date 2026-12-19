@@ -109,6 +109,24 @@ function toggleTheme() {
   localStorage.setItem("board-theme", next);
 }
 
+// --- 字體大小管理（小 / 中 / 大） ---
+function applyFontSize(size) {
+  const valid = ["sm", "md", "lg"].includes(size) ? size : "md";
+  document.documentElement.setAttribute("data-font-size", valid);
+  localStorage.setItem("board-font-size", valid);
+  document.querySelectorAll(".font-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.fontSize === valid);
+  });
+}
+
+function initFontSize() {
+  const saved = localStorage.getItem("board-font-size") || "md";
+  applyFontSize(saved);
+  document.querySelectorAll(".font-btn").forEach((btn) => {
+    btn.addEventListener("click", () => applyFontSize(btn.dataset.fontSize));
+  });
+}
+
 // --- 安全轉義與簡易 Markdown / 自動連結渲染 ---
 function escapeHtml(str) {
   return String(str)
@@ -731,4 +749,5 @@ function startCountdowns() {
 }
 
 initTheme();
+initFontSize();
 loadPublicBoard();
