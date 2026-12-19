@@ -693,9 +693,45 @@ body {
 }
 
 .calendar-queue {
+  display: none;
+}
+
+.calendar-sub-list {
+  border-top: 1px dashed var(--border);
+  margin: 0 14px;
+  padding: 10px 4px 14px;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
+}
+
+.cal-sub-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.cal-sub-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.cal-sub-date {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.cal-sub-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .cal-queue-pill {
