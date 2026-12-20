@@ -229,3 +229,184 @@ export function openGuideModal() {
     if (e.target === root.querySelector('#guide-backdrop')) closeModal();
   });
 }
+
+const MODE_DISPLAY_NAMES = {
+  classic: '經典數獨 (Classic)',
+  killer: '殺手數獨 (Killer · 全空盤)',
+  arrow: '箭頭數獨 (Arrow)',
+};
+
+const DIFF_DISPLAY_NAMES = {
+  easy: '入門',
+  medium: '標準',
+  hard: '專家',
+  master: '大師',
+};
+
+function formatDuration(sec) {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/**
+ * 產生社群分享用純文字戰報
+ * @param {Object} summary
+ * @param {string} [challengeUrl]
+ * @returns {string}
+ */
+export function buildBattleReport(summary, challengeUrl = 'https://dinghorngyih-tech.github.io/sudoku-pro/') {
+  const modeText = summary.mode === 'classic'
+    ? `經典數獨 (${DIFF_DISPLAY_NAMES[summary.difficulty] || summary.difficulty})`
+    : (MODE_DISPLAY_NAMES[summary.mode] || summary.mode);
+
+  let gradeDetail = `${summary.grade} 級（${summary.gradeTitle}）`;
+  if (summary.grade === 'S') {
+    gradeDetail = 'S 級（🧠 純邏輯零失誤通關）';
+  } else if (summary.grade === 'A' && summary.isPureLogic) {
+    gradeDetail = 'A 級（0 次檢查 · 推理高手）';
+  }
+
+  return [
+    '🔢 SudokuPad Pro 推理挑戰成功！',
+    `🧩 模式：${modeText}`,
+    `🏆 評級：${gradeDetail}`,
+    `⏱️ 耗時：${formatDuration(summary.elapsedSeconds)} ｜ ↩️ 復原：${summary.undoCount} 次`,
+    `👉 線上挑戰：${challengeUrl}`,
+  ].join('\n');
+}
+
+/**
+ * 過關結算彈窗（評級徽章、PB 紀錄與戰報複製）
+ * @param {Object} summary
+ * @param {{ challengeUrl?: string, onNextSameMode?: () => void, onSwitchVariant?: () => void }} [handlers]
+ */
+export function openVictoryModal(summary, handlers = {}) {
+  const root = modalRoot();
+  if (!root || !summary) return;
+
+  const modeLabel = summary.mode === 'classic'
+    ? `經典數獨 · ${DIFF_DISPLAY_NAMES[summary.difficulty] || summary.difficulty}`
+    : (MODE_DISPLAY_NAMES[summary.mode] || summary.mode);
+
+  const gradeStyles = {
+    S: {
+      ring: 'from-amber-300 via-yellow-400 to-amber-500 text-slate-950 shadow-amber-500/40',
+      text: 'text-amber-300',
+    },
+    A: {
+      ring: 'from-sky-300 via-cyan-400 to-indigo-500 text-slate-950 shadow-sky-500/35',
+      text: 'text-sky-300',
+    },
+    B: {
+      ring: 'from-emerald-300 via-teal-400 to-emerald-500 text-slate-950 shadow-emerald-500/30',
+      text: 'text-emerald-300',
+    },
+  }[summary.grade] || {
+    ring: 'from-slate-300 to-slate-500 text-slate-950',
+    text: 'text-slate-200',
+  };
+
+  const newBestHtml = summary.isNewBest
+    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold tracking-wide shadow-sm animate-pulse">NEW BEST!${
+        summary.fasterBySeconds > 0 ? ` 快了 ${summary.fasterBySeconds} 秒` : ' 首度通關'
+      }</span>`
+    : '';
+
+  const pureLogicBadge = summary.grade === 'S'
+    ? `<div class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400/20 to-yellow-500/20 border border-amber-400/50 text-amber-200 text-xs font-semibold shadow-sm">
+         🧠 純邏輯零失誤通關
+       </div>`
+    : '';
+
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" id="victory-backdrop">
+      <div class="bg-surface-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <!-- 頂部評級視覺區 -->
+        <div class="px-6 pt-6 pb-5 bg-gradient-to-b from-surface-800/90 to-surface-900 border-b border-slate-800 text-center relative">
+          <button id="victory-close" class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg px-2">✕</button>
+
+          <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-br ${gradeStyles.ring} flex items-center justify-center shadow-xl font-mono text-4xl font-extrabold tracking-tight">
+            ${summary.grade}
+          </div>
+
+          <h2 class="mt-3 text-lg font-bold text-white flex items-center justify-center gap-2">
+            推理完成！<span class="${gradeStyles.text}">${summary.gradeTitle}</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">${modeLabel}</p>
+          ${pureLogicBadge}
+        </div>
+
+        <!-- 數據與個人最佳紀錄 -->
+        <div class="p-5 space-y-4">
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-surface-800/70 border border-slate-700/80 rounded-xl p-3">
+              <div class="text-slate-400 text-[11px] flex items-center justify-between gap-1">
+                <span>本局耗時</span>
+                ${newBestHtml}
+              </div>
+              <div class="font-mono text-xl font-bold text-white mt-1">${formatDuration(summary.elapsedSeconds)}</div>
+            </div>
+
+            <div class="bg-surface-800/70 border border-slate-700/80 rounded-xl p-3">
+              <div class="text-slate-400 text-[11px]">檢查 / 復原 / 筆記輔助</div>
+              <div class="font-mono text-base font-bold text-sky-300 mt-1.5">
+                ${summary.checkCount} / ${summary.undoCount} / ${summary.hintCount}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-surface-950/60 border border-slate-800 rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+            <span class="text-slate-400">此模式累計通關：<strong class="text-slate-100 font-mono">${summary.clearCount}</strong> 次</span>
+            <span class="text-slate-400">最佳紀錄：<strong class="text-emerald-300 font-mono">${formatDuration(summary.bestSeconds)}</strong></span>
+          </div>
+
+          <!-- 戰報複製區 -->
+          <div>
+            <button id="btn-copy-report" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+              <span>📋 複製解題戰報</span>
+            </button>
+            <div id="copy-report-feedback" class="text-center text-xs text-emerald-300 font-medium mt-1.5 min-h-[16px]"></div>
+          </div>
+
+          <!-- 快捷挑戰按鈕 -->
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
+            <button id="btn-next-same-mode" class="py-2 px-3 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition">
+              挑戰同模式下一題
+            </button>
+            <button id="btn-switch-variant" class="py-2 px-3 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 font-medium text-xs transition">
+              切換挑戰變體模式
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#victory-close')?.addEventListener('click', closeModal);
+  root.querySelector('#victory-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === root.querySelector('#victory-backdrop')) closeModal();
+  });
+
+  const copyBtn = root.querySelector('#btn-copy-report');
+  const feedbackEl = root.querySelector('#copy-report-feedback');
+  copyBtn?.addEventListener('click', async () => {
+    const report = buildBattleReport(summary, handlers.challengeUrl);
+    try {
+      await navigator.clipboard.writeText(report);
+      if (feedbackEl) feedbackEl.textContent = '✅ 已複製戰報，可貼上分享！';
+    } catch {
+      if (feedbackEl) feedbackEl.textContent = '✅ 戰報已準備好（瀏覽器未授權剪貼簿）';
+    }
+  });
+
+  root.querySelector('#btn-next-same-mode')?.addEventListener('click', () => {
+    closeModal();
+    handlers.onNextSameMode?.();
+  });
+
+  root.querySelector('#btn-switch-variant')?.addEventListener('click', () => {
+    closeModal();
+    handlers.onSwitchVariant?.();
+  });
+}
