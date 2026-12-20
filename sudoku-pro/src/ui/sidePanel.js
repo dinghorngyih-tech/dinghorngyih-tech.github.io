@@ -250,10 +250,13 @@ export class SidePanel {
         ? puzzle.arrows.find((a) => a.bulb === activeIdx || a.shaft.includes(activeIdx))
         : null);
 
+    const remainingHtml = this.getRemainingDigitsHtml();
+
     if (!arrow) {
       this.helperContainer.innerHTML = `
         <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">箭頭路徑檢視器</h3>
-        <p class="text-xs text-slate-400">點擊棋盤上的任一條箭頭路徑或圓圈格，即可自動全選整條箭頭並即時計算箭身總和（箭身數字可重複）。</p>
+        <p class="text-xs text-slate-400 mb-4">點擊棋盤上的任一條箭頭路徑或圓圈格，即可自動全選整條箭頭並即時計算箭身總和（箭身數字可重複）。</p>
+        <div class="pt-3 border-t border-slate-800">${remainingHtml}</div>
       `;
       return;
     }
@@ -294,6 +297,7 @@ export class SidePanel {
       <div class="mt-2.5 text-xs text-slate-300 font-mono bg-surface-950/60 border border-slate-800 rounded-lg px-3 py-2">
         箭身：[${shaftVals.join(' + ')}] · 總和範圍：${minTotal} ~ ${Math.min(9, maxTotal)}
       </div>
+      <div class="mt-4 pt-3 border-t border-slate-800">${remainingHtml}</div>
     `;
 
     this.helperContainer.querySelector('#btn-select-arrow')?.addEventListener('click', () => {
@@ -302,33 +306,41 @@ export class SidePanel {
   }
 
   /**
-   * 經典數獨：顯示盤面數字完成度計數
+   * 產生 1–9 剩餘可填數量計數器 HTML（經典與箭頭模式共用）
    */
-  renderClassicProgress() {
+  getRemainingDigitsHtml() {
     const counts = new Array(10).fill(0);
     for (const c of gameStore.cells) {
       if (c.value >= 1 && c.value <= 9) counts[c.value]++;
     }
 
-    this.helperContainer.innerHTML = `
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">數字填入統計 (1–9)</h3>
+    return `
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">剩餘可填數字計數 (1–9)</h3>
       <div class="grid grid-cols-9 gap-1.5">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
           .map((d) => {
-            const done = counts[d] === 9;
+            const remaining = Math.max(0, 9 - counts[d]);
+            const done = remaining === 0;
             return `
-              <div class="flex flex-col items-center py-1.5 rounded-lg border ${
+              <div class="flex flex-col items-center py-1.5 rounded-lg border transition ${
                 done
-                  ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                  : 'bg-surface-800/70 border-slate-700/70 text-slate-300'
-              }">
+                  ? 'bg-surface-950/60 border-slate-800 text-slate-500 opacity-45'
+                  : 'bg-surface-800/70 border-slate-700/70 text-slate-200'
+              }" title="數字 ${d}：剩餘 ${remaining} 格">
                 <span class="font-mono text-xs font-bold">${d}</span>
-                <span class="text-[10px] opacity-75">${counts[d]}/9</span>
+                <span class="text-[10px] font-mono ${done ? 'text-emerald-400 font-bold' : 'text-sky-300'}">${done ? '✓' : remaining}</span>
               </div>
             `;
           })
           .join('')}
       </div>
     `;
+  }
+
+  /**
+   * 經典數獨：顯示盤面剩餘數字計數器
+   */
+  renderClassicProgress() {
+    this.helperContainer.innerHTML = this.getRemainingDigitsHtml();
   }
 }
