@@ -105,11 +105,11 @@ export class SidePanel {
     }
 
     this.keypadContainer.innerHTML = `
-      <div class="grid grid-cols-3 gap-2">
+      <div class="grid grid-cols-9 gap-1.5">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
           .map(
             (d) => `
-          <button data-digit="${d}" class="digit-btn py-3 rounded-lg bg-surface-800 hover:bg-surface-700 active:scale-[0.98] border border-slate-700 font-mono text-lg font-bold text-slate-100 transition shadow-sm">
+          <button data-digit="${d}" class="digit-btn py-2.5 rounded-lg bg-surface-800 hover:bg-surface-700 active:scale-[0.96] border border-slate-700 font-mono text-base sm:text-lg font-bold text-slate-100 transition shadow-sm flex items-center justify-center">
             ${d}
           </button>
         `
