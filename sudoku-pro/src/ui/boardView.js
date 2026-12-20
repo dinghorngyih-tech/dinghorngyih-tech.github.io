@@ -42,6 +42,7 @@ export class BoardView {
       const cellEl = target.closest('.sudoku-cell');
       if (!cellEl) return;
 
+      e.preventDefault();
       const idx = Number(cellEl.getAttribute('data-index'));
       const isMulti = e.shiftKey || e.ctrlKey || e.metaKey;
       this.isDragging = true;
@@ -67,9 +68,11 @@ export class BoardView {
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    const stopDrag = () => {
       this.isDragging = false;
-    });
+    };
+    window.addEventListener('pointerup', stopDrag);
+    window.addEventListener('pointercancel', stopDrag);
 
     this.gridEl.addEventListener('dblclick', (e) => {
       const target = /** @type {HTMLElement} */ (e.target);
