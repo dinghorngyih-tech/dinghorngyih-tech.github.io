@@ -5,23 +5,49 @@ import { VariantOverlay } from './ui/variantOverlay.js';
 import { SidePanel } from './ui/sidePanel.js';
 import { openShortcutsModal, openGuideModal } from './ui/modals.js';
 
-const worker = new Worker(new URL('./workers/puzzleWorker.js', import.meta.url), {
-  type: 'module',
-});
+function createPuzzleWorker() {
+  return new Worker(new URL('./workers/puzzleWorker.js', import.meta.url), {
+    type: 'module',
+  });
+}
 
+let worker = createPuzzleWorker();
 let currentRequestId = 0;
+let slowTimerId = null;
+let lastRequestParams = { mode: 'classic', difficulty: 'medium' };
 
 function requestNewPuzzle(mode, difficulty) {
+  lastRequestParams = { mode, difficulty };
   currentRequestId += 1;
   const reqId = currentRequestId;
+
+  const retryBtn = document.getElementById('btn-retry-generate');
+  retryBtn?.classList.add('hidden');
+  if (slowTimerId !== null) {
+    clearTimeout(slowTimerId);
+    slowTimerId = null;
+  }
+
   gameStore.setGenerating(true);
+
+  slowTimerId = setTimeout(() => {
+    if (gameStore.isGenerating && currentRequestId === reqId) {
+      retryBtn?.classList.remove('hidden');
+    }
+  }, 2000);
 
   const onMessage = (event) => {
     const data = event.data;
     if (data.requestId !== reqId) return;
     worker.removeEventListener('message', onMessage);
 
+    if (slowTimerId !== null) {
+      clearTimeout(slowTimerId);
+      slowTimerId = null;
+    }
+    retryBtn?.classList.add('hidden');
     gameStore.setGenerating(false);
+
     if (data.ok && data.puzzle) {
       gameStore.loadPuzzle(data.puzzle);
     } else {
@@ -37,6 +63,12 @@ function requestNewPuzzle(mode, difficulty) {
     mode,
     difficulty,
   });
+}
+
+function retryPuzzleGeneration() {
+  worker.terminate();
+  worker = createPuzzleWorker();
+  requestNewPuzzle(lastRequestParams.mode, lastRequestParams.difficulty);
 }
 
 function formatTime(sec) {
@@ -124,6 +156,7 @@ function bootstrap() {
   document.getElementById('btn-resume')?.addEventListener('click', () => gameStore.togglePause());
   document.getElementById('btn-shortcuts')?.addEventListener('click', openShortcutsModal);
   document.getElementById('btn-guide')?.addEventListener('click', openGuideModal);
+  document.getElementById('btn-retry-generate')?.addEventListener('click', retryPuzzleGeneration);
 
   // 輸入模式按鈕
   document.querySelectorAll('.mode-btn').forEach((btn) => {
@@ -212,6 +245,23 @@ function bootstrap() {
       return;
     }
 
+    // 臨時修飾鍵輸入：Shift+數字 -> 角落筆記；Alt/Ctrl+數字 -> 中央筆記
+    const codeMatch = /^(?:Digit|Numpad)([1-9])$/.exec(e.code || '');
+    const digit = codeMatch ? Number(codeMatch[1]) : (/^[1-9]$/.test(e.key) ? Number(e.key) : null);
+
+    if (digit !== null && !e.metaKey) {
+      if (e.shiftKey && !e.altKey && !e.ctrlKey) {
+        e.preventDefault();
+        gameStore.inputDigit(digit, 'corner');
+        return;
+      }
+      if (e.altKey || e.ctrlKey) {
+        e.preventDefault();
+        gameStore.inputDigit(digit, 'center');
+        return;
+      }
+    }
+
     if (gameStore.inputMode === 'color') {
       if (key === s.color1) return gameStore.applyColor('c1');
       if (key === s.color2) return gameStore.applyColor('c2');
@@ -222,9 +272,9 @@ function bootstrap() {
       if (key === s.colorClear) return gameStore.applyColor(null);
     }
 
-    if (/^[1-9]$/.test(e.key) && !isMod) {
+    if (digit !== null && !isMod && !e.altKey) {
       e.preventDefault();
-      gameStore.inputDigit(Number(e.key));
+      gameStore.inputDigit(digit);
     }
   });
 
