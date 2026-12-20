@@ -36,8 +36,8 @@
   <div id="app" class="min-h-screen flex flex-col">
     <!-- 頂部導航列 -->
     <header class="border-b border-slate-800/80 bg-surface-900/80 backdrop-blur sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
-        <div id="brand-header" class="flex items-center gap-3">
+      <div class="max-w-7xl mx-auto px-2 sm:px-4 py-2 sm:py-2.5 flex items-center justify-between gap-2">
+        <div id="brand-header" class="hidden sm:flex items-center gap-3 shrink-0">
           <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center shadow-lg shadow-sky-500/20 font-mono font-bold text-white text-sm">
             9×9
           </div>
@@ -46,50 +46,53 @@
               SudokuPad Pro
               <span id="variant-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30">經典數獨</span>
             </h1>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Web Worker 唯一解引擎 · 三層筆記 · 雙擊同數全選</p>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Web Worker 唯一解引擎 · 三層筆記 · 長按同數全選</p>
           </div>
         </div>
 
-        <!-- 模式與難度控制 -->
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="mode-select" class="bg-surface-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="classic">經典數獨 (Classic)</option>
-            <option value="killer">殺手數獨 (Killer · 全空盤)</option>
-            <option value="arrow">箭頭數獨 (Arrow)</option>
+        <!-- 模式與難度控制：手機版強制單一橫排 -->
+        <div class="w-full sm:w-auto flex flex-nowrap items-center justify-between sm:justify-end gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+          <select id="mode-select" class="bg-surface-800 border border-slate-700 text-slate-100 text-[11px] sm:text-xs rounded-lg px-1.5 sm:px-2.5 py-1 sm:py-1.5 max-w-[78px] sm:max-w-none shrink-0 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="classic">經典數獨</option>
+            <option value="killer">殺手數獨</option>
+            <option value="arrow">箭頭數獨</option>
           </select>
 
-          <select id="difficulty-select" class="bg-surface-800 border border-slate-700 text-slate-100 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500">
-            <option value="easy">入門 (Easy)</option>
-            <option value="medium" selected>標準 (Medium)</option>
-            <option value="hard">專家 (Hard)</option>
-            <option value="master">大師 (Master)</option>
+          <select id="difficulty-select" class="bg-surface-800 border border-slate-700 text-slate-100 text-[11px] sm:text-xs rounded-lg px-1 sm:px-2.5 py-1 sm:py-1.5 shrink-0 focus:outline-none focus:ring-2 focus:ring-sky-500">
+            <option value="easy">入門</option>
+            <option value="medium" selected>標準</option>
+            <option value="hard">專家</option>
+            <option value="master">大師</option>
           </select>
 
-          <button id="btn-new-game" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition flex items-center gap-1.5 shadow-sm shadow-sky-500/20">
-            <span>生成新題</span>
+          <button id="btn-new-game" class="px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-[11px] sm:text-xs transition flex items-center shrink-0 whitespace-nowrap shadow-sm shadow-sky-500/20">
+            <span class="sm:hidden">新題</span>
+            <span class="hidden sm:inline">生成新題</span>
           </button>
 
-          <div class="h-5 w-px bg-slate-800 mx-1"></div>
+          <div class="hidden sm:block h-5 w-px bg-slate-800 mx-1 shrink-0"></div>
 
-          <div class="flex items-center gap-1.5 font-mono text-xs bg-surface-800/80 border border-slate-700/80 px-2.5 py-1.5 rounded-lg text-slate-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" id="timer-dot"></span>
+          <div class="flex items-center gap-1 sm:gap-1.5 font-mono text-[11px] sm:text-xs bg-surface-800/80 border border-slate-700/80 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg text-slate-300 shrink-0 whitespace-nowrap">
+            <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse" id="timer-dot"></span>
             <span id="timer-display">00:00</span>
           </div>
 
-          <button id="btn-pause" class="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs text-slate-200 transition" title="暫停 / 繼續">
+          <button id="btn-pause" class="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-[11px] sm:text-xs text-slate-200 transition shrink-0 whitespace-nowrap" title="暫停 / 繼續">
             暫停
           </button>
 
-          <button id="btn-share" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-medium text-emerald-300 transition" title="複製本題分享網址">
-            分享題目
+          <button id="btn-share" class="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] sm:text-xs font-medium text-emerald-300 transition shrink-0 whitespace-nowrap" title="複製本題分享網址">
+            <span class="sm:hidden">分享</span>
+            <span class="hidden sm:inline">分享題目</span>
           </button>
 
-          <button id="btn-shortcuts" class="hidden px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs text-slate-200 transition">
+          <button id="btn-shortcuts" class="hidden px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs text-slate-200 transition shrink-0">
             快捷鍵
           </button>
 
-          <button id="btn-guide" class="px-2.5 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-xs text-indigo-200 transition">
-            新手指南
+          <button id="btn-guide" class="px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-[11px] sm:text-xs text-indigo-200 transition shrink-0 whitespace-nowrap">
+            <span class="sm:hidden">指南</span>
+            <span class="hidden sm:inline">新手指南</span>
           </button>
         </div>
       </div>
