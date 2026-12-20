@@ -1,6 +1,7 @@
 import { DEFAULT_SHORTCUTS } from '../types/sudoku.js';
 
 const SHORTCUTS_STORAGE_KEY = 'sudokupad_pro_shortcuts_v1';
+const PROGRESS_STORAGE_KEY = 'sudokupad_pro_progress_v1';
 
 /**
  * @param {number[]} givens
@@ -103,9 +104,78 @@ class GameStore {
     return () => this.listeners.delete(listener);
   }
 
-  notify() {
+  notify(shouldSave = false) {
+    if (shouldSave && this.puzzle && !this.isGenerating) {
+      this.saveProgress();
+    }
     for (const fn of this.listeners) {
       fn(this);
+    }
+  }
+
+  saveProgress() {
+    if (!this.puzzle) return;
+    try {
+      const serializedEliminated = {};
+      for (const [k, set] of Object.entries(this.eliminatedCombos)) {
+        serializedEliminated[k] = Array.from(set);
+      }
+      const payload = {
+        puzzle: this.puzzle,
+        cells: this.cells,
+        elapsedSeconds: this.elapsedSeconds,
+        isSolved: this.isSolved,
+        eliminatedCombos: serializedEliminated,
+      };
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  /**
+   * 嘗試從 localStorage 還原上次的盤面、筆記、塗色與計時器
+   * @returns {boolean}
+   */
+  restoreProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return false;
+      const data = JSON.parse(raw);
+      if (!data?.puzzle || !Array.isArray(data.cells) || data.cells.length !== 81) {
+        return false;
+      }
+
+      this.puzzle = data.puzzle;
+      this.cells = data.cells.map((c) => ({
+        value: Number(c.value) || 0,
+        given: Boolean(c.given),
+        corner: Array.isArray(c.corner) ? c.corner : [],
+        center: Array.isArray(c.center) ? c.center : [],
+        color: c.color ?? null,
+      }));
+      this.elapsedSeconds = Number(data.elapsedSeconds) || 0;
+      this.isSolved = Boolean(data.isSolved);
+      this.eliminatedCombos = {};
+      if (data.eliminatedCombos && typeof data.eliminatedCombos === 'object') {
+        for (const [k, arr] of Object.entries(data.eliminatedCombos)) {
+          if (Array.isArray(arr)) {
+            this.eliminatedCombos[k] = new Set(arr);
+          }
+        }
+      }
+      this.selected = new Set([40]);
+      this.primaryCell = 40;
+      this.history = [];
+      this.future = [];
+      this.errorCells = new Set();
+      this.selectedArrowId = null;
+      this.isPaused = false;
+      this.statusMessage = '已自動還原上次解題進度';
+      this.notify(false);
+      return true;
+    } catch {
+      return false;
     }
   }
 
@@ -131,13 +201,13 @@ class GameStore {
     this.isSolved = false;
     this.elapsedSeconds = 0;
     this.statusMessage = '新題目已就緒';
-    this.notify();
+    this.notify(true);
   }
 
   tickTimer() {
     if (!this.puzzle || this.isPaused || this.isGenerating || this.isSolved) return;
     this.elapsedSeconds += 1;
-    this.notify();
+    this.notify(this.elapsedSeconds % 5 === 0);
   }
 
   togglePause() {
@@ -257,7 +327,7 @@ class GameStore {
     this.cells = this.history.pop();
     this.errorCells.clear();
     this.statusMessage = '已復原上一步';
-    this.notify();
+    this.notify(true);
   }
 
   redo() {
@@ -266,7 +336,7 @@ class GameStore {
     this.cells = this.future.pop();
     this.errorCells.clear();
     this.statusMessage = '已重做';
-    this.notify();
+    this.notify(true);
   }
 
   /**
@@ -315,7 +385,7 @@ class GameStore {
     }
 
     this.statusMessage = '';
-    this.notify();
+    this.notify(true);
   }
 
   /**
@@ -330,7 +400,7 @@ class GameStore {
     for (const idx of indices) {
       this.cells[idx].color = allSameColor ? null : colorId;
     }
-    this.notify();
+    this.notify(true);
   }
 
   clearSelected() {
@@ -365,7 +435,7 @@ class GameStore {
       }
     }
 
-    this.notify();
+    this.notify(true);
   }
 
   /**
@@ -422,7 +492,7 @@ class GameStore {
     } else {
       set.add(comboKey);
     }
-    this.notify();
+    this.notify(true);
   }
 
   /**
@@ -445,7 +515,7 @@ class GameStore {
       this.cells[idx].center = Array.from(existing).sort((a, b) => a - b);
     }
     this.statusMessage = `已將 [${digits.join('')}] 填入籠子空白格的中央筆記`;
-    this.notify();
+    this.notify(true);
   }
 
   /**
