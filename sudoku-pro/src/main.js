@@ -166,6 +166,13 @@ function bootstrap() {
     }
   });
 
+  // 計時器獨立訂閱：每秒只更新時間文字，不再重繪棋盤與數字鍵盤，徹底消除閃爍
+  gameStore.subscribeTimer((store) => {
+    if (timerDisplay) {
+      timerDisplay.textContent = formatTime(store.elapsedSeconds);
+    }
+  });
+
   // 頂部控制按鈕
   document.getElementById('btn-new-game')?.addEventListener('click', () => {
     requestNewPuzzle(modeSelect.value, diffSelect.value);
