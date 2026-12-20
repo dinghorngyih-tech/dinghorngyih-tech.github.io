@@ -4,6 +4,7 @@ import { BoardView } from './ui/boardView.js';
 import { VariantOverlay } from './ui/variantOverlay.js';
 import { SidePanel } from './ui/sidePanel.js';
 import { openShortcutsModal, openGuideModal } from './ui/modals.js';
+import { encodePuzzleToHash, decodePuzzleFromHash } from './utils/shareLink.js';
 
 function createPuzzleWorker() {
   return new Worker(new URL('./workers/puzzleWorker.js', import.meta.url), {
@@ -17,6 +18,9 @@ let slowTimerId = null;
 let lastRequestParams = { mode: 'classic', difficulty: 'medium' };
 
 function requestNewPuzzle(mode, difficulty) {
+  if (window.location.hash.startsWith('#p=')) {
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  }
   lastRequestParams = { mode, difficulty };
   currentRequestId += 1;
   const reqId = currentRequestId;
@@ -158,6 +162,29 @@ function bootstrap() {
   document.getElementById('btn-guide')?.addEventListener('click', openGuideModal);
   document.getElementById('btn-retry-generate')?.addEventListener('click', retryPuzzleGeneration);
 
+  const btnShare = document.getElementById('btn-share');
+  btnShare?.addEventListener('click', async () => {
+    if (!gameStore.puzzle) return;
+    const encoded = encodePuzzleToHash(gameStore.puzzle);
+    const nextHash = `#p=${encoded}`;
+    history.replaceState(null, '', nextHash);
+    const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}${nextHash}`;
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      gameStore.statusMessage = '已複製分享連結！朋友打開即可挑戰同一題';
+    } catch {
+      gameStore.statusMessage = '網址列已更新為本題分享連結，可直接複製網址分享';
+    }
+    gameStore.notify(false);
+
+    const origText = btnShare.textContent;
+    btnShare.textContent = '已複製連結！';
+    setTimeout(() => {
+      btnShare.textContent = origText;
+    }, 1800);
+  });
+
   // 輸入模式按鈕
   document.querySelectorAll('.mode-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -289,11 +316,20 @@ function bootstrap() {
   // 每秒計時
   setInterval(() => gameStore.tickTimer(), 1000);
 
-  // 優先還原上次解題進度，若無存檔才生成新題
-  if (gameStore.restoreProgress() && gameStore.puzzle) {
+  // 1. 優先檢查 URL Hash 是否有分享題目 (#p=...)
+  const sharedPuzzle = decodePuzzleFromHash(window.location.hash);
+  if (sharedPuzzle) {
+    gameStore.loadPuzzle(sharedPuzzle);
+    gameStore.statusMessage = '已載入分享題目，開始挑戰！';
+    gameStore.notify(true);
+    modeSelect.value = sharedPuzzle.mode;
+    diffSelect.value = sharedPuzzle.difficulty;
+  } else if (gameStore.restoreProgress() && gameStore.puzzle) {
+    // 2. 否則還原上次解題進度
     modeSelect.value = gameStore.puzzle.mode;
     diffSelect.value = gameStore.puzzle.difficulty;
   } else {
+    // 3. 若皆無則生成新題
     requestNewPuzzle(modeSelect.value, diffSelect.value);
   }
 }
