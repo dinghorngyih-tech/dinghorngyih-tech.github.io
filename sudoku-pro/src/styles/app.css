@@ -1,3 +1,8 @@
+/* 防止平板與手機雙擊縮放頁面 */
+html, body, button {
+  touch-action: manipulation;
+}
+
 /* 數獨棋盤與互動樣式 */
 .sudoku-cell {
   position: relative;
