@@ -341,12 +341,15 @@ class GameStore {
 
   /**
    * @param {number} digit 1..9
+   * @param {'normal' | 'corner' | 'center' | null} [modeOverride=null]
    */
-  inputDigit(digit) {
+  inputDigit(digit, modeOverride = null) {
     if (this.isPaused || this.isGenerating || this.selected.size === 0) return;
     if (digit < 1 || digit > 9) return;
 
-    if (this.inputMode === 'color') {
+    const activeMode = modeOverride ?? this.inputMode;
+
+    if (activeMode === 'color') {
       const colorIdx = digit - 1;
       if (colorIdx < 6) {
         this.applyColor(`c${colorIdx + 1}`);
@@ -360,14 +363,14 @@ class GameStore {
     this.pushHistory();
     this.errorCells.clear();
 
-    if (this.inputMode === 'normal') {
+    if (activeMode === 'normal') {
       const allSame = editable.every((idx) => this.cells[idx].value === digit);
       for (const idx of editable) {
         this.cells[idx].value = allSame ? 0 : digit;
       }
       this.checkWinCondition();
-    } else if (this.inputMode === 'corner' || this.inputMode === 'center') {
-      const field = this.inputMode;
+    } else if (activeMode === 'corner' || activeMode === 'center') {
+      const field = activeMode;
       const targets = editable.filter((idx) => this.cells[idx].value === 0);
       if (targets.length === 0) {
         this.history.pop();
