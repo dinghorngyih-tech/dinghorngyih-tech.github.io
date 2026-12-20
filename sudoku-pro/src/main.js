@@ -228,11 +228,24 @@ function bootstrap() {
     }
   });
 
+  // 關閉分頁或切換分頁時即時存檔計時器與盤面
+  window.addEventListener('beforeunload', () => gameStore.saveProgress());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      gameStore.saveProgress();
+    }
+  });
+
   // 每秒計時
   setInterval(() => gameStore.tickTimer(), 1000);
 
-  // 初始載入經典數獨
-  requestNewPuzzle(modeSelect.value, diffSelect.value);
+  // 優先還原上次解題進度，若無存檔才生成新題
+  if (gameStore.restoreProgress() && gameStore.puzzle) {
+    modeSelect.value = gameStore.puzzle.mode;
+    diffSelect.value = gameStore.puzzle.difficulty;
+  } else {
+    requestNewPuzzle(modeSelect.value, diffSelect.value);
+  }
 }
 
 bootstrap();
