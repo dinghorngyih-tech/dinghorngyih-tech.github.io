@@ -127,12 +127,6 @@
               </button>
             </div>
           </div>
-
-          <!-- 棋盤下方狀態列 -->
-          <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1">
-            <div id="selection-info">已選取 0 格 · 支援拖曳框選、Shift/Ctrl 多選、雙擊全選同數</div>
-            <div id="status-message" class="font-medium text-sky-300"></div>
-          </div>
         </div>
       </section>
 
@@ -175,6 +169,12 @@
         <!-- 變體專屬輔助工具面板（殺手計算器 / 箭頭總和資訊） -->
         <div id="variant-helper-panel" class="bg-surface-900 border border-slate-800 rounded-xl p-4 shadow-lg"></div>
       </aside>
+
+      <!-- 最下方狀態列 -->
+      <div class="lg:col-span-12 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 px-1 pt-1">
+        <div id="selection-info">已選取 0 格 · 支援拖曳框選、長按全選同數</div>
+        <div id="status-message" class="font-medium text-sky-300"></div>
+      </div>
     </main>
   </div>
 
