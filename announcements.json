@@ -34,6 +34,22 @@
   ],
   "announcements": [
     {
+      "id": "ann-008",
+      "title": "「SudokuPad Pro」重度解謎者專用數獨工作台（經典／殺手／箭頭）",
+      "category": "作品分享",
+      "pinned": true,
+      "date": "2026-12-20",
+      "author": "管理員",
+      "tags": ["數獨", "殺手數獨", "箭頭數獨", "解謎遊戲"],
+      "summary": "支援經典數獨、全空盤殺手數獨與箭頭數獨！內建 Web Worker 唯一解引擎、三層筆記、多格拖曳框選、雙擊全選、殺手籠子計算器與進度自動存檔。",
+      "content": [
+        "新上架 **SudokuPad Pro（重度解謎者專用數獨工作台）**，電腦與平板／手機皆可流暢遊玩！",
+        "- **遊玩網址**：[https://dinghorngyih-tech.github.io/sudoku-pro/](https://dinghorngyih-tech.github.io/sudoku-pro/)",
+        "- **三種模式**：經典數獨（Classic）、零提示全空盤殺手數獨（Killer Sudoku）、箭頭數獨（Arrow Sudoku），全部經由 Web Worker 唯一解驗證。",
+        "- **進階操作**：支援確定數字／角落筆記／中央筆記三層輸入（支援 `Shift` / `Alt` 臨時切換）、推理塗色盤、雙擊全選同數、殺手籠子組合計算器與自動存檔接續進度。"
+      ]
+    },
+    {
       "id": "ann-007",
       "title": "「五子棋」對戰遊戲（進階 AI 與禁手規則版）",
       "category": "作品分享",
