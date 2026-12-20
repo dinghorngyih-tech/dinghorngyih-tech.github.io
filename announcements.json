@@ -1,7 +1,7 @@
 {
   "boardTitle": "丁丁的下半場",
   "boardSubtitle": "珍惜已經俱足的因緣，不為尚未擁有的事物，辜負眼前的美好。",
-  "lastUpdated": "2026-12-19",
+  "lastUpdated": "2026-12-20",
   "countdowns": [
     {
       "id": "cd-xmas",
@@ -33,6 +33,21 @@
     }
   ],
   "announcements": [
+    {
+      "id": "ann-007",
+      "title": "「五子棋」對戰遊戲（進階 AI 與禁手規則版）",
+      "category": "作品分享",
+      "pinned": true,
+      "date": "2026-12-20",
+      "author": "管理員",
+      "tags": ["五子棋", "AI對戰", "禁手規則", "小遊戲"],
+      "summary": "支援人機對戰（三種棋力與推演深度）、雙人輪流對戰、黑棋禁手規則、手機防誤觸確認與四種視覺風格！",
+      "content": [
+        "新上架 **五子棋 Gomoku（進階 AI 與禁手規則版）**，手機與電腦都能順暢遊玩！",
+        "- **遊玩網址**：[https://dinghorngyih-tech.github.io/games/gomoku.html](https://dinghorngyih-tech.github.io/games/gomoku.html)",
+        "- **功能特色**：支援人機（執黑先／執白後）與雙人對戰、1～3 層 AI 推演、黑棋禁手（三三／四四／長連）、悔棋與提示功能、經典原木／水墨禪風／暗夜霓虹／溫暖洋流四種主題切換。"
+      ]
+    },
     {
       "id": "ann-006",
       "title": "國中理化實驗一頁圖解：電解水（2H₂O → 2H₂↑ + O₂↑）",
