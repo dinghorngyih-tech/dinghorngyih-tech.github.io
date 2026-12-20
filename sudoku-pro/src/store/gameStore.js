@@ -54,6 +54,102 @@ export function evaluateSolveGrade({ mode, difficulty, elapsedSeconds, checkCoun
 }
 
 /**
+ * 純規則衝突檢查（不與正解比對、不劇透）
+ * 檢查行列宮重複、殺手籠子重複/總和、箭頭總和
+ * @param {import('../types/sudoku.js').CellState[]} cells
+ * @param {import('../types/sudoku.js').PuzzleData} puzzle
+ * @returns {Set<number>}
+ */
+export function findRuleViolations(cells, puzzle) {
+  const violations = new Set();
+
+  // 1. 行、列、3x3 宮重複檢查
+  const checkUnit = (indices) => {
+    /** @type {Map<number, number[]>} */
+    const seen = new Map();
+    for (const idx of indices) {
+      const val = cells[idx]?.value || 0;
+      if (val === 0) continue;
+      if (!seen.has(val)) seen.set(val, []);
+      seen.get(val).push(idx);
+    }
+    for (const list of seen.values()) {
+      if (list.length > 1) {
+        for (const idx of list) violations.add(idx);
+      }
+    }
+  };
+
+  for (let i = 0; i < 9; i++) {
+    const row = [];
+    const col = [];
+    const box = [];
+    const br = Math.floor(i / 3) * 3;
+    const bc = (i % 3) * 3;
+    for (let k = 0; k < 9; k++) {
+      row.push(i * 9 + k);
+      col.push(k * 9 + i);
+      box.push((br + Math.floor(k / 3)) * 9 + (bc + (k % 3)));
+    }
+    checkUnit(row);
+    checkUnit(col);
+    checkUnit(box);
+  }
+
+  // 2. 殺手數獨：籠內不可重複 + 總和檢查
+  if (puzzle?.mode === 'killer' && Array.isArray(puzzle.cages)) {
+    for (const cage of puzzle.cages) {
+      checkUnit(cage.cells);
+      let sum = 0;
+      let filled = 0;
+      for (const idx of cage.cells) {
+        const v = cells[idx]?.value || 0;
+        if (v !== 0) {
+          sum += v;
+          filled++;
+        }
+      }
+      const allFilled = filled === cage.cells.length;
+      if ((allFilled && sum !== cage.sum) || (!allFilled && sum >= cage.sum)) {
+        for (const idx of cage.cells) {
+          if ((cells[idx]?.value || 0) !== 0) violations.add(idx);
+        }
+      }
+    }
+  }
+
+  // 3. 箭頭數獨：圓圈 === 箭身總和檢查
+  if (puzzle?.mode === 'arrow' && Array.isArray(puzzle.arrows)) {
+    for (const arrow of puzzle.arrows) {
+      const bulbVal = cells[arrow.bulb]?.value || 0;
+      let shaftSum = 0;
+      let emptyShaft = 0;
+      for (const idx of arrow.shaft) {
+        const v = cells[idx]?.value || 0;
+        if (v === 0) emptyShaft++;
+        else shaftSum += v;
+      }
+      if (bulbVal !== 0) {
+        const minTotal = shaftSum + emptyShaft;
+        const maxTotal = shaftSum + emptyShaft * 9;
+        if (bulbVal < minTotal || bulbVal > maxTotal) {
+          violations.add(arrow.bulb);
+          for (const idx of arrow.shaft) {
+            if ((cells[idx]?.value || 0) !== 0) violations.add(idx);
+          }
+        }
+      } else if (shaftSum > 9) {
+        for (const idx of arrow.shaft) {
+          if ((cells[idx]?.value || 0) !== 0) violations.add(idx);
+        }
+      }
+    }
+  }
+
+  return violations;
+}
+
+/**
  * @param {number[]} givens
  * @returns {import('../types/sudoku.js').CellState[]}
  */
@@ -95,6 +191,9 @@ class GameStore {
   constructor() {
     /** @type {Set<Function>} */
     this.listeners = new Set();
+
+    /** @type {Set<Function>} */
+    this.timerListeners = new Set();
 
     /** @type {import('../types/sudoku.js').PuzzleData | null} */
     this.puzzle = null;
@@ -155,6 +254,9 @@ class GameStore {
 
     /** @type {Object | null} */
     this.victorySummary = null;
+
+    /** @type {number | null} */
+    this.pendingDigit = null;
   }
 
   /**
@@ -164,6 +266,22 @@ class GameStore {
   subscribe(listener) {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * 獨立訂閱計時器更新，避免每秒重繪整個棋盤與數字按鈕造成閃爍
+   * @param {Function} listener
+   * @returns {() => void}
+   */
+  subscribeTimer(listener) {
+    this.timerListeners.add(listener);
+    return () => this.timerListeners.delete(listener);
+  }
+
+  notifyTimer() {
+    for (const fn of this.timerListeners) {
+      fn(this);
+    }
   }
 
   notify(shouldSave = false) {
@@ -273,6 +391,7 @@ class GameStore {
     this.undoCount = 0;
     this.hintCount = 0;
     this.victorySummary = null;
+    this.pendingDigit = null;
     this.statusMessage = '新題目已就緒';
     this.notify(true);
   }
@@ -280,7 +399,10 @@ class GameStore {
   tickTimer() {
     if (!this.puzzle || this.isPaused || this.isGenerating || this.isSolved) return;
     this.elapsedSeconds += 1;
-    this.notify(this.elapsedSeconds % 5 === 0);
+    if (this.elapsedSeconds % 5 === 0) {
+      this.saveProgress();
+    }
+    this.notifyTimer();
   }
 
   togglePause() {
@@ -290,10 +412,51 @@ class GameStore {
   }
 
   /**
+   * 切換輸入模式，並支援「先選數字/先填數字，再按確定或角落筆記」的雙向操作流
    * @param {import('../types/sudoku.js').InputMode} mode
    */
   setInputMode(mode) {
     this.inputMode = mode;
+
+    // 1. 若有鎖定的待填數字且目前選中了可編輯格，直接依選擇的模式寫入
+    if (this.pendingDigit !== null && this.selected.size > 0 && (mode === 'normal' || mode === 'corner')) {
+      const editable = Array.from(this.selected).filter((idx) => !this.cells[idx].given);
+      if (editable.length > 0) {
+        const d = this.pendingDigit;
+        this.pendingDigit = null;
+        this.inputDigit(d, mode);
+        return;
+      }
+    }
+
+    // 2. 若未鎖定數字，但剛填入的單格為「確定數字 <-> 單一角落筆記」，切換按鈕時協助轉換
+    if (this.pendingDigit === null && this.selected.size === 1) {
+      const idx = Array.from(this.selected)[0];
+      const cell = this.cells[idx];
+      if (cell && !cell.given) {
+        if (mode === 'corner' && cell.value !== 0) {
+          this.pushHistory();
+          const val = cell.value;
+          cell.value = 0;
+          if (!cell.corner.includes(val)) {
+            cell.corner = [...cell.corner, val].sort((a, b) => a - b);
+          }
+          this.statusMessage = `已將 ${val} 轉為角落筆記`;
+          this.notify(true);
+          return;
+        }
+        if (mode === 'normal' && cell.value === 0 && cell.corner.length === 1) {
+          this.pushHistory();
+          const val = cell.corner[0];
+          cell.value = val;
+          this.checkWinCondition();
+          this.statusMessage = `已將角落筆記 ${val} 設為確定數字`;
+          this.notify(true);
+          return;
+        }
+      }
+    }
+
     this.notify();
   }
 
@@ -321,6 +484,13 @@ class GameStore {
       }
     }
     this.selectedArrowId = null;
+
+    // 若處於「先選數字 (pendingDigit)」模式，點選可編輯格即自動填入
+    if (action === 'replace' && this.pendingDigit !== null && !this.cells[idx].given) {
+      this.inputDigit(this.pendingDigit);
+      return;
+    }
+
     this.notify();
   }
 
@@ -400,7 +570,7 @@ class GameStore {
     this.cells = this.history.pop();
     this.undoCount += 1;
     this.errorCells.clear();
-    this.statusMessage = '已復原上一步';
+    this.statusMessage = '已回到上一步';
     this.notify(true);
   }
 
@@ -409,7 +579,7 @@ class GameStore {
     this.history.push(cloneCells(this.cells));
     this.cells = this.future.pop();
     this.errorCells.clear();
-    this.statusMessage = '已重做';
+    this.statusMessage = '已前進到下一步';
     this.notify(true);
   }
 
@@ -418,7 +588,7 @@ class GameStore {
    * @param {'normal' | 'corner' | 'center' | null} [modeOverride=null]
    */
   inputDigit(digit, modeOverride = null) {
-    if (this.isPaused || this.isGenerating || this.selected.size === 0) return;
+    if (this.isPaused || this.isGenerating) return;
     if (digit < 1 || digit > 9) return;
 
     const activeMode = modeOverride ?? this.inputMode;
@@ -432,7 +602,15 @@ class GameStore {
     }
 
     const editable = Array.from(this.selected).filter((idx) => !this.cells[idx].given);
-    if (editable.length === 0) return;
+    // 若尚未選中可編輯格，將此數字設為「待填入數字 (pendingDigit)」，可先選數字再點格或切換模式
+    if (editable.length === 0) {
+      this.pendingDigit = this.pendingDigit === digit ? null : digit;
+      this.statusMessage = this.pendingDigit
+        ? `已選取數字 ${this.pendingDigit}，請點選格子或「確定 / 角落筆記」`
+        : '';
+      this.notify();
+      return;
+    }
 
     this.pushHistory();
     this.errorCells.clear();
@@ -516,32 +694,25 @@ class GameStore {
   }
 
   /**
-   * 手動檢查盤面（預設不即時報錯）
+   * 手動檢查盤面：純規則衝突檢查（行列宮重複 / 殺手籠子 / 箭頭總和），不與正解比對
    */
   checkBoard() {
     if (!this.puzzle) return;
     if (!this.isSolved) {
       this.checkCount += 1;
     }
-    this.errorCells.clear();
+    this.errorCells = findRuleViolations(this.cells, this.puzzle);
     let filledCount = 0;
-
     for (let i = 0; i < 81; i++) {
-      const val = this.cells[i].value;
-      if (val !== 0) {
-        filledCount++;
-        if (val !== this.puzzle.solution[i]) {
-          this.errorCells.add(i);
-        }
-      }
+      if (this.cells[i].value !== 0) filledCount++;
     }
 
     if (this.errorCells.size > 0) {
-      this.statusMessage = `發現 ${this.errorCells.size} 格與唯一解不符（已標記紅框）`;
+      this.statusMessage = `發現 ${this.errorCells.size} 格違反數獨規則（已標記紅框）`;
     } else if (filledCount === 81) {
       this.handlePuzzleSolved();
     } else {
-      this.statusMessage = `目前填入的 ${filledCount} 格全部正確，繼續加油！`;
+      this.statusMessage = `目前盤面符合所有規則（已填 ${filledCount} 格，無任何衝突）`;
     }
     this.notify(true);
   }
