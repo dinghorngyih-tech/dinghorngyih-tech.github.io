@@ -3,7 +3,7 @@ import { gameStore } from './store/gameStore.js';
 import { BoardView } from './ui/boardView.js';
 import { VariantOverlay } from './ui/variantOverlay.js';
 import { SidePanel } from './ui/sidePanel.js';
-import { openShortcutsModal, openGuideModal } from './ui/modals.js';
+import { openShortcutsModal, openGuideModal, openVictoryModal } from './ui/modals.js';
 import { encodePuzzleToHash, decodePuzzleFromHash } from './utils/shareLink.js';
 
 function createPuzzleWorker() {
@@ -108,6 +108,7 @@ function bootstrap() {
   const btnPause = document.getElementById('btn-pause');
 
   let lastPuzzleRef = null;
+  let lastVictoryRef = null;
 
   gameStore.subscribe((store) => {
     boardView.render();
@@ -116,6 +117,24 @@ function bootstrap() {
     if (store.puzzle !== lastPuzzleRef || store.puzzle?.mode === 'arrow') {
       variantOverlay.render();
       lastPuzzleRef = store.puzzle;
+    }
+
+    if (store.isSolved && store.victorySummary && store.victorySummary !== lastVictoryRef) {
+      lastVictoryRef = store.victorySummary;
+      const challengeUrl = store.puzzle
+        ? `${window.location.origin}${window.location.pathname}#p=${encodePuzzleToHash(store.puzzle)}`
+        : 'https://dinghorngyih-tech.github.io/sudoku-pro/';
+
+      openVictoryModal(store.victorySummary, {
+        challengeUrl,
+        onNextSameMode: () => requestNewPuzzle(modeSelect.value, diffSelect.value),
+        onSwitchVariant: () => {
+          const order = ['classic', 'killer', 'arrow'];
+          const nextMode = order[(order.indexOf(modeSelect.value) + 1) % order.length];
+          modeSelect.value = nextMode;
+          requestNewPuzzle(nextMode, diffSelect.value);
+        },
+      });
     }
 
     if (variantBadge && store.puzzle) {
