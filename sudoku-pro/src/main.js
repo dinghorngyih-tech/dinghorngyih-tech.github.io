@@ -208,10 +208,10 @@ function bootstrap() {
     }
     gameStore.notify(false);
 
-    const origText = btnShare.textContent;
-    btnShare.textContent = '已複製連結！';
+    const origHtml = btnShare.innerHTML;
+    btnShare.textContent = '已複製！';
     setTimeout(() => {
-      btnShare.textContent = origText;
+      btnShare.innerHTML = origHtml;
     }, 1800);
   });
 
