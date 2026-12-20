@@ -2,6 +2,56 @@ import { DEFAULT_SHORTCUTS } from '../types/sudoku.js';
 
 const SHORTCUTS_STORAGE_KEY = 'sudokupad_pro_shortcuts_v1';
 const PROGRESS_STORAGE_KEY = 'sudokupad_pro_progress_v1';
+const STATS_STORAGE_KEY = 'sudokupad_pro_stats_v1';
+
+/**
+ * 依模式與難度取得 S 級目標標準秒數
+ * @param {import('../types/sudoku.js').GameMode} mode
+ * @param {import('../types/sudoku.js').Difficulty} difficulty
+ * @returns {number}
+ */
+export function getTargetSeconds(mode, difficulty) {
+  if (mode === 'killer' || mode === 'arrow') {
+    return 1200; // 20 分鐘
+  }
+  const classicMap = {
+    easy: 180,   // 3 分鐘
+    medium: 360, // 6 分鐘
+    hard: 720,   // 12 分鐘
+    master: 1200 // 20 分鐘
+  };
+  return classicMap[difficulty] ?? 600;
+}
+
+/**
+ * 計算重度玩家邏輯效率評級 (S / A / B)
+ * @param {{ mode: import('../types/sudoku.js').GameMode, difficulty: import('../types/sudoku.js').Difficulty, elapsedSeconds: number, checkCount: number }} params
+ */
+export function evaluateSolveGrade({ mode, difficulty, elapsedSeconds, checkCount }) {
+  const target = getTargetSeconds(mode, difficulty);
+  if (checkCount === 0 && elapsedSeconds <= target) {
+    return {
+      grade: 'S',
+      gradeTitle: '邏輯大師',
+      isPureLogic: true,
+      targetSeconds: target,
+    };
+  }
+  if (checkCount === 0 || (checkCount <= 1 && elapsedSeconds <= target)) {
+    return {
+      grade: 'A',
+      gradeTitle: '推理高手',
+      isPureLogic: checkCount === 0,
+      targetSeconds: target,
+    };
+  }
+  return {
+    grade: 'B',
+    gradeTitle: '成功解謎',
+    isPureLogic: false,
+    targetSeconds: target,
+  };
+}
 
 /**
  * @param {number[]} givens
@@ -93,6 +143,18 @@ class GameStore {
 
     /** @type {string | null} */
     this.selectedArrowId = null;
+
+    /** @type {number} */
+    this.checkCount = 0;
+
+    /** @type {number} */
+    this.undoCount = 0;
+
+    /** @type {number} */
+    this.hintCount = 0;
+
+    /** @type {Object | null} */
+    this.victorySummary = null;
   }
 
   /**
@@ -125,6 +187,9 @@ class GameStore {
         cells: this.cells,
         elapsedSeconds: this.elapsedSeconds,
         isSolved: this.isSolved,
+        checkCount: this.checkCount,
+        undoCount: this.undoCount,
+        hintCount: this.hintCount,
         eliminatedCombos: serializedEliminated,
       };
       localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
@@ -156,6 +221,10 @@ class GameStore {
       }));
       this.elapsedSeconds = Number(data.elapsedSeconds) || 0;
       this.isSolved = Boolean(data.isSolved);
+      this.checkCount = Number(data.checkCount) || 0;
+      this.undoCount = Number(data.undoCount) || 0;
+      this.hintCount = Number(data.hintCount) || 0;
+      this.victorySummary = null;
       this.eliminatedCombos = {};
       if (data.eliminatedCombos && typeof data.eliminatedCombos === 'object') {
         for (const [k, arr] of Object.entries(data.eliminatedCombos)) {
@@ -200,6 +269,10 @@ class GameStore {
     this.isPaused = false;
     this.isSolved = false;
     this.elapsedSeconds = 0;
+    this.checkCount = 0;
+    this.undoCount = 0;
+    this.hintCount = 0;
+    this.victorySummary = null;
     this.statusMessage = '新題目已就緒';
     this.notify(true);
   }
@@ -325,6 +398,7 @@ class GameStore {
     if (this.history.length === 0) return;
     this.future.push(cloneCells(this.cells));
     this.cells = this.history.pop();
+    this.undoCount += 1;
     this.errorCells.clear();
     this.statusMessage = '已復原上一步';
     this.notify(true);
@@ -446,6 +520,9 @@ class GameStore {
    */
   checkBoard() {
     if (!this.puzzle) return;
+    if (!this.isSolved) {
+      this.checkCount += 1;
+    }
     this.errorCells.clear();
     let filledCount = 0;
 
@@ -462,23 +539,86 @@ class GameStore {
     if (this.errorCells.size > 0) {
       this.statusMessage = `發現 ${this.errorCells.size} 格與唯一解不符（已標記紅框）`;
     } else if (filledCount === 81) {
-      this.isSolved = true;
-      this.statusMessage = '恭喜！盤面完全正確，解謎完成！';
+      this.handlePuzzleSolved();
     } else {
       this.statusMessage = `目前填入的 ${filledCount} 格全部正確，繼續加油！`;
     }
-    this.notify();
+    this.notify(true);
   }
 
   checkWinCondition() {
-    if (!this.puzzle) return;
+    if (!this.puzzle || this.isSolved) return;
     for (let i = 0; i < 81; i++) {
       if (this.cells[i].value !== this.puzzle.solution[i]) {
         return;
       }
     }
+    this.handlePuzzleSolved();
+  }
+
+  loadAllStats() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      const raw = localStorage.getItem(STATS_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  handlePuzzleSolved() {
+    if (!this.puzzle || this.isSolved) return;
     this.isSolved = true;
     this.statusMessage = '恭喜完成本局！全盤數字完全正確！';
+
+    const { mode, difficulty } = this.puzzle;
+    const gradeInfo = evaluateSolveGrade({
+      mode,
+      difficulty,
+      elapsedSeconds: this.elapsedSeconds,
+      checkCount: this.checkCount,
+    });
+
+    const statsKey = `${mode}_${difficulty}`;
+    const allStats = this.loadAllStats();
+    const prev = allStats[statsKey] || { clearCount: 0, bestSeconds: null };
+
+    const isFirstClear = prev.bestSeconds === null;
+    const isNewBest = isFirstClear || this.elapsedSeconds < prev.bestSeconds;
+    const fasterBySeconds = !isFirstClear && this.elapsedSeconds < prev.bestSeconds
+      ? prev.bestSeconds - this.elapsedSeconds
+      : 0;
+
+    const nextBest = isNewBest ? this.elapsedSeconds : prev.bestSeconds;
+    const nextClearCount = (Number(prev.clearCount) || 0) + 1;
+
+    allStats[statsKey] = {
+      clearCount: nextClearCount,
+      bestSeconds: nextBest,
+    };
+
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(allStats));
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+
+    this.victorySummary = {
+      mode,
+      difficulty,
+      elapsedSeconds: this.elapsedSeconds,
+      checkCount: this.checkCount,
+      undoCount: this.undoCount,
+      hintCount: this.hintCount,
+      ...gradeInfo,
+      isFirstClear,
+      isNewBest,
+      fasterBySeconds,
+      clearCount: nextClearCount,
+      bestSeconds: nextBest,
+    };
   }
 
   /**
@@ -512,6 +652,7 @@ class GameStore {
     if (emptyCells.length === 0) return;
 
     this.pushHistory();
+    this.hintCount += 1;
     for (const idx of emptyCells) {
       const existing = new Set(this.cells[idx].center);
       for (const d of digits) existing.add(d);
