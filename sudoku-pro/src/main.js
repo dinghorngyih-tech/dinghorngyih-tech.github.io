@@ -106,6 +106,7 @@ function bootstrap() {
   const loadingOverlay = document.getElementById('loading-overlay');
   const statusMsgEl = document.getElementById('status-message');
   const btnPause = document.getElementById('btn-pause');
+  const brandHeader = document.getElementById('brand-header');
 
   let lastPuzzleRef = null;
   let lastVictoryRef = null;
@@ -137,6 +138,9 @@ function bootstrap() {
       });
     }
 
+    if (brandHeader) {
+      brandHeader.classList.toggle('hidden', Boolean(store.puzzle && !store.isGenerating));
+    }
     if (variantBadge && store.puzzle) {
       variantBadge.textContent = VARIANT_LABELS[store.puzzle.mode];
     }
