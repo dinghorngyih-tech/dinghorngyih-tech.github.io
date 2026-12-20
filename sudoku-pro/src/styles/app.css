@@ -3,6 +3,14 @@ html, body, button {
   touch-action: manipulation;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* 數獨棋盤與互動樣式 */
 .sudoku-cell {
   position: relative;
