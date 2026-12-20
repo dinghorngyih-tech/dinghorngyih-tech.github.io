@@ -105,18 +105,21 @@ export class SidePanel {
     }
 
     const counts = this.getDigitCounts();
+    const pending = gameStore.pendingDigit;
 
     this.keypadContainer.innerHTML = `
       <div class="grid grid-cols-9 gap-1.5">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
           .map((d) => {
             const done = counts[d] >= 9;
+            const isPending = pending === d;
+            const styleClass = isPending
+              ? 'bg-sky-500/25 border-sky-400 text-sky-200 ring-2 ring-sky-400/70'
+              : done
+              ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/50 text-emerald-300'
+              : 'bg-surface-800 hover:bg-surface-700 border-slate-700 text-slate-100';
             return `
-          <button data-digit="${d}" class="digit-btn py-2.5 rounded-lg border font-mono text-base sm:text-lg font-bold transition shadow-sm flex items-center justify-center active:scale-[0.96] ${
-              done
-                ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/50 text-emerald-300'
-                : 'bg-surface-800 hover:bg-surface-700 border-slate-700 text-slate-100'
-            }">
+          <button data-digit="${d}" class="digit-btn py-2.5 rounded-lg border font-mono text-base sm:text-lg font-bold transition shadow-sm flex items-center justify-center active:scale-[0.96] ${styleClass}">
             ${d}
           </button>
         `;
