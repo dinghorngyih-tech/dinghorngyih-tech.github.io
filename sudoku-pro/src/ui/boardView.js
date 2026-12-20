@@ -37,12 +37,21 @@ export class BoardView {
   }
 
   bindEvents() {
+    let longPressTimer = null;
+    const clearLongPress = () => {
+      if (longPressTimer !== null) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+      }
+    };
+
     this.gridEl.addEventListener('pointerdown', (e) => {
       const target = /** @type {HTMLElement} */ (e.target);
       const cellEl = target.closest('.sudoku-cell');
       if (!cellEl) return;
 
       e.preventDefault();
+      clearLongPress();
       const idx = Number(cellEl.getAttribute('data-index'));
       const isMulti = e.shiftKey || e.ctrlKey || e.metaKey;
       this.isDragging = true;
@@ -52,6 +61,13 @@ export class BoardView {
         gameStore.selectCell(idx, 'toggle');
       } else {
         gameStore.selectCell(idx, 'replace');
+        longPressTimer = setTimeout(() => {
+          if (!this.dragMoved && this.isDragging) {
+            gameStore.selectAllMatching(idx);
+            this.isDragging = false;
+          }
+          longPressTimer = null;
+        }, 420);
       }
     });
 
@@ -64,23 +80,17 @@ export class BoardView {
       const idx = Number(cellEl.getAttribute('data-index'));
       if (!gameStore.selected.has(idx)) {
         this.dragMoved = true;
+        clearLongPress();
         gameStore.selectCell(idx, 'add');
       }
     });
 
     const stopDrag = () => {
+      clearLongPress();
       this.isDragging = false;
     };
     window.addEventListener('pointerup', stopDrag);
     window.addEventListener('pointercancel', stopDrag);
-
-    this.gridEl.addEventListener('dblclick', (e) => {
-      const target = /** @type {HTMLElement} */ (e.target);
-      const cellEl = target.closest('.sudoku-cell');
-      if (!cellEl) return;
-      const idx = Number(cellEl.getAttribute('data-index'));
-      gameStore.selectAllMatching(idx);
-    });
   }
 
   render() {
@@ -126,11 +136,11 @@ export class BoardView {
     }
 
     if (selected.size === 0) {
-      this.selectionInfoEl.textContent = '已選取 0 格 · 支援拖曳框選、Shift/Ctrl 多選、雙擊全選同數';
+      this.selectionInfoEl.textContent = '已選取 0 格 · 支援拖曳框選、長按全選同數';
     } else if (selected.size === 1 && primaryCell !== null) {
       const r = Math.floor(primaryCell / 9) + 1;
       const c = (primaryCell % 9) + 1;
-      this.selectionInfoEl.textContent = `已選取 R${r}C${c} · 雙擊可全選相同數字/筆記`;
+      this.selectionInfoEl.textContent = `已選取 R${r}C${c} · 長按可全選相同數字/筆記`;
     } else {
       this.selectionInfoEl.textContent = `已多選 ${selected.size} 格`;
     }

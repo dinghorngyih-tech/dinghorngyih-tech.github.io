@@ -104,16 +104,23 @@ export class SidePanel {
       return;
     }
 
+    const counts = this.getDigitCounts();
+
     this.keypadContainer.innerHTML = `
       <div class="grid grid-cols-9 gap-1.5">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
-          .map(
-            (d) => `
-          <button data-digit="${d}" class="digit-btn py-2.5 rounded-lg bg-surface-800 hover:bg-surface-700 active:scale-[0.96] border border-slate-700 font-mono text-base sm:text-lg font-bold text-slate-100 transition shadow-sm flex items-center justify-center">
+          .map((d) => {
+            const done = counts[d] >= 9;
+            return `
+          <button data-digit="${d}" class="digit-btn py-2.5 rounded-lg border font-mono text-base sm:text-lg font-bold transition shadow-sm flex items-center justify-center active:scale-[0.96] ${
+              done
+                ? 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/50 text-emerald-300'
+                : 'bg-surface-800 hover:bg-surface-700 border-slate-700 text-slate-100'
+            }">
             ${d}
           </button>
-        `
-          )
+        `;
+          })
           .join('')}
       </div>
     `;
@@ -305,17 +312,21 @@ export class SidePanel {
     });
   }
 
-  /**
-   * 產生 1–9 剩餘可填數量計數器 HTML（經典與箭頭模式共用）
-   */
-  getRemainingDigitsHtml() {
+  getDigitCounts() {
     const counts = new Array(10).fill(0);
     for (const c of gameStore.cells) {
       if (c.value >= 1 && c.value <= 9) counts[c.value]++;
     }
+    return counts;
+  }
+
+  /**
+   * 產生 1–9 剩餘可填數量計數器 HTML（經典與箭頭模式共用）
+   */
+  getRemainingDigitsHtml() {
+    const counts = this.getDigitCounts();
 
     return `
-      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">剩餘可填數字計數 (1–9)</h3>
       <div class="grid grid-cols-9 gap-1.5">
         ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
           .map((d) => {
@@ -324,16 +335,17 @@ export class SidePanel {
             return `
               <div class="flex flex-col items-center py-1.5 rounded-lg border transition ${
                 done
-                  ? 'bg-surface-950/60 border-slate-800 text-slate-500 opacity-45'
+                  ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
                   : 'bg-surface-800/70 border-slate-700/70 text-slate-200'
               }" title="數字 ${d}：剩餘 ${remaining} 格">
                 <span class="font-mono text-xs font-bold">${d}</span>
-                <span class="text-[10px] font-mono ${done ? 'text-emerald-400 font-bold' : 'text-sky-300'}">${done ? '✓' : remaining}</span>
+                <span class="text-[10px] font-mono ${done ? 'text-emerald-300 font-bold' : 'text-sky-300'}">${done ? '✓' : remaining}</span>
               </div>
             `;
           })
           .join('')}
       </div>
+      <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mt-2.5 text-center sm:text-left">剩餘可填數字計數 (1–9)</h3>
     `;
   }
 
