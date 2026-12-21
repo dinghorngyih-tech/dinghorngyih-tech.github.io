@@ -1,5 +1,6 @@
 import { SHORTCUT_LABELS } from '../types/sudoku.js';
 import { gameStore } from '../store/gameStore.js';
+import { parsePuzzleCode } from '../utils/shareLink.js';
 
 const modalRoot = () => document.getElementById('modal-root');
 
@@ -270,6 +271,7 @@ export function buildBattleReport(summary, challengeUrl = 'https://dinghorngyih-
   return [
     '🔢 SudokuPad Pro 推理挑戰成功！',
     `🧩 模式：${modeText}`,
+    ...(summary.code ? [`📌 題號：${summary.code}`] : []),
     `🏆 評級：${gradeDetail}`,
     `⏱️ 耗時：${formatDuration(summary.elapsedSeconds)} ｜ ↩️ 復原：${summary.undoCount} 次`,
     `👉 線上挑戰：${challengeUrl}`,
@@ -409,4 +411,92 @@ export function openVictoryModal(summary, handlers = {}) {
     closeModal();
     handlers.onSwitchVariant?.();
   });
+}
+
+/**
+ * 題目編號查詢與輸入載入彈窗
+ * @param {string} currentCode
+ * @param {(parsed: { mode: string, difficulty: string, seed: number, normalized: string }) => void} onLoadCode
+ */
+export function openPuzzleCodeModal(currentCode, onLoadCode) {
+  const root = modalRoot();
+  if (!root) return;
+
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" id="code-modal-backdrop">
+      <div class="bg-surface-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">題目編號與指定開局</h2>
+            <p class="text-xs text-slate-400 mt-0.5">輸入任意題號即可重現完全相同的那一局</p>
+          </div>
+          <button id="code-modal-close" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <div class="bg-surface-800/70 border border-slate-700/80 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] text-slate-400">目前本局編號</div>
+              <div class="font-mono text-base font-bold text-sky-300 mt-0.5">${currentCode || '舊版存檔無編號'}</div>
+            </div>
+            <button id="btn-copy-code" ${currentCode ? '' : 'disabled'} class="px-3 py-1.5 rounded-lg bg-surface-700 hover:bg-surface-600 disabled:opacity-40 text-xs font-medium text-slate-100 transition">
+              複製題號
+            </button>
+          </div>
+
+          <div>
+            <label for="input-puzzle-code" class="block text-xs font-medium text-slate-300 mb-1.5">輸入題號開啟對局</label>
+            <div class="flex gap-2">
+              <input id="input-puzzle-code" type="text" placeholder="例如 C-M-482913" class="flex-1 bg-surface-950 border border-slate-700 rounded-lg px-3 py-2 font-mono text-sm text-white uppercase focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              <button id="btn-load-code" class="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition shrink-0">
+                開啟此局
+              </button>
+            </div>
+            <div id="code-error-msg" class="text-xs text-rose-400 mt-1.5 min-h-[16px]"></div>
+            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+              格式說明：<span class="font-mono text-slate-400">模式-難度-種子碼</span><br/>
+              模式：C (經典) / K (殺手) / A (箭頭) · 難度：E (入門) / M (標準) / H (專家) / X (大師)
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#code-modal-close')?.addEventListener('click', closeModal);
+  root.querySelector('#code-modal-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === root.querySelector('#code-modal-backdrop')) closeModal();
+  });
+
+  const copyBtn = root.querySelector('#btn-copy-code');
+  copyBtn?.addEventListener('click', async () => {
+    if (!currentCode) return;
+    try {
+      await navigator.clipboard.writeText(currentCode);
+      copyBtn.textContent = '已複製！';
+      setTimeout(() => {
+        copyBtn.textContent = '複製題號';
+      }, 1500);
+    } catch {
+      // ignore clipboard errors
+    }
+  });
+
+  const inputEl = /** @type {HTMLInputElement} */ (root.querySelector('#input-puzzle-code'));
+  const errorEl = root.querySelector('#code-error-msg');
+  const submit = () => {
+    const parsed = parsePuzzleCode(inputEl?.value || '');
+    if (!parsed) {
+      if (errorEl) errorEl.textContent = '題號格式不正確，請輸入如 C-M-482913 或 K-H-739204';
+      return;
+    }
+    closeModal();
+    onLoadCode(parsed);
+  };
+
+  root.querySelector('#btn-load-code')?.addEventListener('click', submit);
+  inputEl?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+  inputEl?.focus();
 }
