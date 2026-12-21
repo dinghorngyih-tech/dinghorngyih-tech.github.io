@@ -3,7 +3,7 @@ import { gameStore } from './store/gameStore.js';
 import { BoardView } from './ui/boardView.js';
 import { VariantOverlay } from './ui/variantOverlay.js';
 import { SidePanel } from './ui/sidePanel.js';
-import { openShortcutsModal, openGuideModal, openVictoryModal } from './ui/modals.js';
+import { openShortcutsModal, openGuideModal, openVictoryModal, openPuzzleCodeModal } from './ui/modals.js';
 import { encodePuzzleToHash, decodePuzzleFromHash } from './utils/shareLink.js';
 
 function createPuzzleWorker() {
@@ -17,11 +17,11 @@ let currentRequestId = 0;
 let slowTimerId = null;
 let lastRequestParams = { mode: 'classic', difficulty: 'medium' };
 
-function requestNewPuzzle(mode, difficulty) {
+function requestNewPuzzle(mode, difficulty, seed = undefined) {
   if (window.location.hash.startsWith('#p=')) {
     history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
   }
-  lastRequestParams = { mode, difficulty };
+  lastRequestParams = { mode, difficulty, seed };
   currentRequestId += 1;
   const reqId = currentRequestId;
 
@@ -66,13 +66,14 @@ function requestNewPuzzle(mode, difficulty) {
     type: 'GENERATE_PUZZLE',
     mode,
     difficulty,
+    seed,
   });
 }
 
 function retryPuzzleGeneration() {
   worker.terminate();
   worker = createPuzzleWorker();
-  requestNewPuzzle(lastRequestParams.mode, lastRequestParams.difficulty);
+  requestNewPuzzle(lastRequestParams.mode, lastRequestParams.difficulty, lastRequestParams.seed);
 }
 
 function formatTime(sec) {
@@ -107,6 +108,7 @@ function bootstrap() {
   const statusMsgEl = document.getElementById('status-message');
   const btnPause = document.getElementById('btn-pause');
   const brandHeader = document.getElementById('brand-header');
+  const puzzleCodeLabel = document.getElementById('puzzle-code-label');
 
   let lastPuzzleRef = null;
   let lastVictoryRef = null;
@@ -143,6 +145,9 @@ function bootstrap() {
     }
     if (variantBadge && store.puzzle) {
       variantBadge.textContent = VARIANT_LABELS[store.puzzle.mode];
+    }
+    if (puzzleCodeLabel && store.puzzle) {
+      puzzleCodeLabel.textContent = store.puzzle.code || '自訂盤面';
     }
     if (timerDisplay) {
       timerDisplay.textContent = formatTime(store.elapsedSeconds);
@@ -230,6 +235,15 @@ function bootstrap() {
   document.getElementById('btn-redo')?.addEventListener('click', () => gameStore.redo());
   document.getElementById('btn-clear')?.addEventListener('click', () => gameStore.clearSelected());
   document.getElementById('btn-check')?.addEventListener('click', () => gameStore.checkBoard());
+  document.getElementById('btn-restart-puzzle')?.addEventListener('click', () => gameStore.restartCurrentPuzzle());
+  document.getElementById('btn-puzzle-code')?.addEventListener('click', () => {
+    const currentCode = gameStore.puzzle?.code || '';
+    openPuzzleCodeModal(currentCode, (parsed) => {
+      modeSelect.value = parsed.mode;
+      diffSelect.value = parsed.difficulty;
+      requestNewPuzzle(parsed.mode, parsed.difficulty, parsed.seed);
+    });
+  });
 
   // 全鍵盤導航與自訂快捷鍵
   window.addEventListener('keydown', (e) => {
