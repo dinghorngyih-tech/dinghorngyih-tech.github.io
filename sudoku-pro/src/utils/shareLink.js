@@ -4,6 +4,30 @@ const SHORT_TO_MODE = { c: 'classic', k: 'killer', a: 'arrow' };
 const DIFF_TO_SHORT = { easy: 'e', medium: 'm', hard: 'h', master: 'x' };
 const SHORT_TO_DIFF = { e: 'easy', m: 'medium', h: 'hard', x: 'master' };
 
+/**
+ * 解析使用者輸入的題號（例如 C-M-482913、km123456、A-X-998877）
+ * @param {string} rawCode
+ * @returns {{ mode: import('../types/sudoku.js').GameMode, difficulty: import('../types/sudoku.js').Difficulty, seed: number, normalized: string } | null}
+ */
+export function parsePuzzleCode(rawCode) {
+  if (!rawCode || typeof rawCode !== 'string') return null;
+  const cleaned = rawCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const match = /^([CKA])([EMHX])(\d{1,9})$/.exec(cleaned);
+  if (!match) return null;
+
+  const mode = SHORT_TO_MODE[match[1].toLowerCase()];
+  const difficulty = SHORT_TO_DIFF[match[2].toLowerCase()];
+  const seed = Number(match[3]);
+  if (!mode || !difficulty || !Number.isFinite(seed) || seed <= 0) return null;
+
+  return {
+    mode,
+    difficulty,
+    seed,
+    normalized: `${match[1]}-${match[2]}-${seed}`,
+  };
+}
+
 function toBase64Url(str) {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
