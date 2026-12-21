@@ -396,6 +396,32 @@ class GameStore {
     this.notify(true);
   }
 
+  /**
+   * 重玩目前這一局（保留原題目與題號，清空已填數字、筆記、塗色並歸零計時器）
+   */
+  restartCurrentPuzzle() {
+    if (!this.puzzle) return;
+    this.cells = createInitialCells(this.puzzle.givens);
+    this.selected = new Set([40]);
+    this.primaryCell = 40;
+    this.history = [];
+    this.future = [];
+    this.errorCells = new Set();
+    this.eliminatedCombos = {};
+    this.selectedArrowId = null;
+    this.isPaused = false;
+    this.isSolved = false;
+    this.elapsedSeconds = 0;
+    this.checkCount = 0;
+    this.undoCount = 0;
+    this.hintCount = 0;
+    this.victorySummary = null;
+    this.pendingDigit = null;
+    this.statusMessage = '已重開本局，重新開始推理！';
+    this.notify(true);
+    this.notifyTimer();
+  }
+
   tickTimer() {
     if (!this.puzzle || this.isPaused || this.isGenerating || this.isSolved) return;
     this.elapsedSeconds += 1;
@@ -779,6 +805,7 @@ class GameStore {
     this.victorySummary = {
       mode,
       difficulty,
+      code: this.puzzle.code || '',
       elapsedSeconds: this.elapsedSeconds,
       checkCount: this.checkCount,
       undoCount: this.undoCount,
