@@ -25,9 +25,27 @@ for (let m = 0; m < 512; m++) {
   BIT_COUNT[m] = count;
 }
 
+let currentRandom = Math.random;
+
+/**
+ * Mulberry32 可重現隨機數產生器
+ * @param {number} seed
+ * @returns {() => number}
+ */
+export function createSeededRng(seed) {
+  let a = (Number(seed) || 1) >>> 0;
+  return function () {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 function shuffleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(currentRandom() * (i + 1));
     const tmp = arr[i];
     arr[i] = arr[j];
     arr[j] = tmp;
@@ -450,8 +468,8 @@ export function generateKillerPuzzle(difficulty) {
 
       // 決定目標籠子大小 (1~4)
       let targetSize = 1;
-      if (Math.random() >= preferSingleProb) {
-        targetSize = 2 + Math.floor(Math.random() * (maxCageSize - 1));
+      if (currentRandom() >= preferSingleProb) {
+        targetSize = 2 + Math.floor(currentRandom() * (maxCageSize - 1));
       }
 
       // 隨機漫步擴展籠子，確保籠內數字不重複
@@ -465,7 +483,7 @@ export function generateKillerPuzzle(difficulty) {
           }
         }
         if (candidates.length === 0) break;
-        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        const pick = candidates[Math.floor(currentRandom() * candidates.length)];
         visited[pick] = 1;
         cageCells.push(pick);
         usedDigits.add(solution[pick]);
@@ -620,4 +638,42 @@ export function generateArrowPuzzle(difficulty) {
     cages: [],
     arrows,
   };
+}
+
+const CODE_MODE = { classic: 'C', killer: 'K', arrow: 'A' };
+const CODE_DIFF = { easy: 'E', medium: 'M', hard: 'H', master: 'X' };
+
+/**
+ * 依據指定種子碼生成可重現的數獨題目並附上題號 (如 C-M-482913)
+ * @param {import('../types/sudoku.js').GameMode} mode
+ * @param {import('../types/sudoku.js').Difficulty} difficulty
+ * @param {number} [seed]
+ * @returns {import('../types/sudoku.js').PuzzleData & { code: string }}
+ */
+export function generatePuzzleWithSeed(mode, difficulty, seed) {
+  const actualSeed =
+    typeof seed === 'number' && Number.isFinite(seed) && seed > 0
+      ? Math.floor(seed)
+      : 100000 + Math.floor(Math.random() * 900000);
+
+  const prevRandom = currentRandom;
+  currentRandom = createSeededRng(actualSeed);
+  try {
+    let puzzle;
+    if (mode === 'killer') {
+      puzzle = generateKillerPuzzle(difficulty);
+    } else if (mode === 'arrow') {
+      puzzle = generateArrowPuzzle(difficulty);
+    } else {
+      puzzle = generateClassicPuzzle(difficulty);
+    }
+    const m = CODE_MODE[mode] || 'C';
+    const d = CODE_DIFF[difficulty] || 'M';
+    return {
+      ...puzzle,
+      code: `${m}-${d}-${actualSeed}`,
+    };
+  } finally {
+    currentRandom = prevRandom;
+  }
 }
