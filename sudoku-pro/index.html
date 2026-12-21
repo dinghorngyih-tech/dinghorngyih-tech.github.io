@@ -167,6 +167,19 @@
 
           <!-- 單行 1~9 數字鍵盤 -->
           <div id="keypad-container" class="mt-3"></div>
+
+          <!-- 本局題號與重玩本局 -->
+          <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+            <button id="btn-puzzle-code" class="px-2.5 py-1.5 rounded-lg bg-surface-800/80 hover:bg-surface-700 border border-slate-700/80 text-xs text-slate-300 transition flex items-center gap-1.5" title="查看本局編號或輸入編號開啟特定題目">
+              <span class="text-slate-400">題號</span>
+              <span id="puzzle-code-label" class="font-mono font-bold text-sky-300">------</span>
+              <span class="text-[10px] text-slate-400">▾</span>
+            </button>
+
+            <button id="btn-restart-puzzle" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-medium text-rose-300 transition" title="清空目前盤面與筆記，重玩本局">
+              重玩本局
+            </button>
+          </div>
         </div>
 
         <!-- 變體專屬輔助工具面板（殺手計算器 / 箭頭總和資訊） -->
