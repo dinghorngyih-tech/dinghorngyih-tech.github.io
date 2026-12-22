@@ -15,5 +15,10 @@ service cloud.firestore {
           "dinghorngyi@gmail.com"
         ];
     }
+
+    // 數獨跨裝置雲端存檔：嚴格限制每位玩家只能讀寫自己的 users/{uid}/saves/* 資料
+    match /users/{userId}/saves/{saveId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
   }
 }
