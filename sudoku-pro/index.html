@@ -179,7 +179,7 @@
         <div id="status-message" class="font-medium text-sky-300"></div>
       </div>
 
-      <!-- 頁面最下方：本局題號與重玩本局 -->
+      <!-- 頁面最下方：本局題號、雲端同步與重玩本局 -->
       <div class="lg:col-span-12 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
         <button id="btn-puzzle-code" class="px-2.5 py-1.5 rounded-lg bg-surface-800/80 hover:bg-surface-700 border border-slate-700/80 text-xs text-slate-300 transition flex items-center gap-1.5" title="查看本局編號或輸入編號開啟特定題目">
           <span class="text-slate-400">題號</span>
@@ -187,9 +187,15 @@
           <span class="text-[10px] text-slate-400">▾</span>
         </button>
 
-        <button id="btn-restart-puzzle" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-medium text-rose-300 transition" title="清空目前盤面與筆記，重玩本局">
-          重玩本局
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-cloud-auth" class="px-2.5 py-1.5 rounded-lg bg-surface-800/80 hover:bg-surface-700 border border-slate-700/80 text-xs text-slate-200 transition flex items-center gap-1.5" title="登入 Google 帳號開啟跨裝置雲端存檔">
+            <span id="cloud-auth-label">☁️ 登入同步</span>
+          </button>
+
+          <button id="btn-restart-puzzle" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-xs font-medium text-rose-300 transition" title="清空目前盤面與筆記，重玩本局">
+            重玩本局
+          </button>
+        </div>
       </div>
     </main>
   </div>
