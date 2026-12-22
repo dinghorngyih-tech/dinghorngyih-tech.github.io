@@ -1105,9 +1105,24 @@
 
       function closeSyncModal() {
         syncModalBackdrop.classList.remove('open');
-        syncModalActions.innerHTML = '';
-        syncCompareGrid.innerHTML = '';
+        syncModalActions.replaceChildren();
+        syncCompareGrid.replaceChildren();
         syncCompareGrid.style.display = 'none';
+      }
+
+      function createCompareBox(title, lines, fullWidth = false) {
+        const box = document.createElement('div');
+        box.className = 'compare-box';
+        if (fullWidth) box.style.gridColumn = 'span 2';
+        const h3 = document.createElement('h3');
+        h3.textContent = title;
+        box.appendChild(h3);
+        for (const text of lines) {
+          const row = document.createElement('div');
+          row.textContent = text;
+          box.appendChild(row);
+        }
+        return box;
       }
 
       function showGuestUploadModal(localData, onUpload, onSkip) {
@@ -1116,15 +1131,14 @@
         syncModalDesc.textContent =
           `雲端的「${slotSelect.options[slotSelect.selectedIndex].text}」目前是空的。是否要把你剛才在本機遊玩的進度上傳到雲端？`;
         syncCompareGrid.style.display = 'grid';
-        syncCompareGrid.innerHTML = `
-          <div class="compare-box" style="grid-column: span 2;">
-            <h3>本機訪客存檔</h3>
-            <div>模式：${s.modeLabel}（目前第 ${s.moves} 手）</div>
-            <div>戰績：${s.statsLabel}</div>
-            <div>更新時間：${s.updatedAt}</div>
-          </div>
-        `;
-        syncModalActions.innerHTML = '';
+        syncCompareGrid.replaceChildren(
+          createCompareBox('本機訪客存檔', [
+            `模式：${s.modeLabel}（目前第 ${s.moves} 手）`,
+            `戰績：${s.statsLabel}`,
+            `更新時間：${s.updatedAt}`,
+          ], true)
+        );
+        syncModalActions.replaceChildren();
 
         const skipBtn = document.createElement('button');
         skipBtn.className = 'modal-btn';
@@ -1153,23 +1167,21 @@
         syncModalDesc.textContent =
           '本機與雲端存檔都有更新紀錄，請選擇要保留哪一份進度（另一份將會被覆蓋）：';
         syncCompareGrid.style.display = 'grid';
-        syncCompareGrid.innerHTML = `
-          <div class="compare-box">
-            <h3>📱 本機進度</h3>
-            <div>模式：${l.modeLabel}</div>
-            <div>進度：第 ${l.moves} 手</div>
-            <div>戰績：${l.statsLabel}</div>
-            <div>時間：${l.updatedAt}</div>
-          </div>
-          <div class="compare-box">
-            <h3>☁️ 雲端進度（v${c.revision}）</h3>
-            <div>模式：${c.modeLabel}</div>
-            <div>進度：第 ${c.moves} 手</div>
-            <div>戰績：${c.statsLabel}</div>
-            <div>時間：${c.updatedAt}</div>
-          </div>
-        `;
-        syncModalActions.innerHTML = '';
+        syncCompareGrid.replaceChildren(
+          createCompareBox('📱 本機進度', [
+            `模式：${l.modeLabel}`,
+            `進度：第 ${l.moves} 手`,
+            `戰績：${l.statsLabel}`,
+            `時間：${l.updatedAt}`,
+          ]),
+          createCompareBox(`☁️ 雲端進度（v${c.revision}）`, [
+            `模式：${c.modeLabel}`,
+            `進度：第 ${c.moves} 手`,
+            `戰績：${c.statsLabel}`,
+            `時間：${c.updatedAt}`,
+          ])
+        );
+        syncModalActions.replaceChildren();
 
         const localBtn = document.createElement('button');
         localBtn.className = 'modal-btn';
