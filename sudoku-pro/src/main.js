@@ -3,7 +3,16 @@ import { gameStore } from './store/gameStore.js';
 import { BoardView } from './ui/boardView.js';
 import { VariantOverlay } from './ui/variantOverlay.js';
 import { SidePanel } from './ui/sidePanel.js';
-import { openShortcutsModal, openGuideModal, openVictoryModal, openPuzzleCodeModal } from './ui/modals.js';
+import {
+  openShortcutsModal,
+  openGuideModal,
+  openVictoryModal,
+  openPuzzleCodeModal,
+  openCloudAuthModal,
+  openGuestUploadModal,
+  openSyncConflictModal,
+} from './ui/modals.js';
+import { cloudSync } from './store/cloudSync.js';
 import { encodePuzzleToHash, decodePuzzleFromHash } from './utils/shareLink.js';
 
 function createPuzzleWorker() {
@@ -244,6 +253,35 @@ function bootstrap() {
       requestNewPuzzle(parsed.mode, parsed.difficulty, parsed.seed);
     });
   });
+
+  // 雲端帳號登入與跨裝置同步狀態列
+  const cloudAuthLabel = document.getElementById('cloud-auth-label');
+  cloudSync.subscribeStatus((sync) => {
+    if (!cloudAuthLabel) return;
+    if (!sync.user) {
+      cloudAuthLabel.textContent = sync.syncStatus === 'offline' ? '☁️ 離線模式' : '☁️ 登入同步';
+      return;
+    }
+    const name = sync.user.displayName ? sync.user.displayName.split(' ')[0] : '已登入';
+    const icon = sync.syncStatus === 'syncing' ? '🔄' : sync.syncStatus === 'error' ? '⚠️' : '✅';
+    cloudAuthLabel.textContent = `${icon} ${name}`;
+  });
+
+  cloudSync.setUiHandlers({
+    onGuestUploadPrompt: (ctx) => openGuestUploadModal(ctx),
+    onConflict: (ctx) => openSyncConflictModal(ctx),
+  });
+
+  document.getElementById('btn-cloud-auth')?.addEventListener('click', () => {
+    openCloudAuthModal(cloudSync, {
+      onSignIn: () => cloudSync.signInWithGoogle(),
+      onSyncNow: () => cloudSync.pushLocalToCloud(),
+      onSignOut: () => cloudSync.signOut(),
+    });
+  });
+
+  // 背景初始化 Firebase Auth 與雲端同步（不阻塞訪客試玩）
+  cloudSync.init();
 
   // 全鍵盤導航與自訂快捷鍵
   window.addEventListener('keydown', (e) => {
