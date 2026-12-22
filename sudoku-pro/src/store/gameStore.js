@@ -195,6 +195,9 @@ class GameStore {
     /** @type {Set<Function>} */
     this.timerListeners = new Set();
 
+    /** @type {Set<Function>} */
+    this.saveListeners = new Set();
+
     /** @type {import('../types/sudoku.js').PuzzleData | null} */
     this.puzzle = null;
 
@@ -257,6 +260,18 @@ class GameStore {
 
     /** @type {number | null} */
     this.pendingDigit = null;
+
+    /** @type {number} */
+    this.localRevision = 0;
+
+    /** @type {number} */
+    this.syncedRevision = 0;
+
+    /** @type {number} */
+    this.baseCloudRevision = 0;
+
+    /** @type {string | null} */
+    this.localUpdatedAt = null;
   }
 
   /**
@@ -284,9 +299,19 @@ class GameStore {
     }
   }
 
+  subscribeSave(listener) {
+    this.saveListeners.add(listener);
+    return () => this.saveListeners.delete(listener);
+  }
+
   notify(shouldSave = false) {
     if (shouldSave && this.puzzle && !this.isGenerating) {
+      this.localRevision += 1;
+      this.localUpdatedAt = new Date().toISOString();
       this.saveProgress();
+      for (const fn of this.saveListeners) {
+        fn(this);
+      }
     }
     for (const fn of this.listeners) {
       fn(this);
@@ -301,6 +326,11 @@ class GameStore {
         serializedEliminated[k] = Array.from(set);
       }
       const payload = {
+        schemaVersion: 1,
+        localRevision: this.localRevision,
+        syncedRevision: this.syncedRevision,
+        baseCloudRevision: this.baseCloudRevision,
+        updatedAt: this.localUpdatedAt || new Date().toISOString(),
         puzzle: this.puzzle,
         cells: this.cells,
         elapsedSeconds: this.elapsedSeconds,
@@ -310,10 +340,98 @@ class GameStore {
         hintCount: this.hintCount,
         eliminatedCombos: serializedEliminated,
       };
-      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(payload));
+      }
     } catch {
       // ignore storage quota errors
     }
+  }
+
+  /**
+   * 輸出給 Cloud Firestore 儲存的標準格式（含 schemaVersion, revision, updatedAt）
+   * @param {number} nextRevision
+   */
+  exportCloudSavePayload(nextRevision) {
+    const serializedEliminated = {};
+    for (const [k, set] of Object.entries(this.eliminatedCombos)) {
+      serializedEliminated[k] = Array.from(set);
+    }
+    return {
+      schemaVersion: 1,
+      revision: nextRevision,
+      updatedAt: new Date().toISOString(),
+      puzzle: this.puzzle,
+      cells: this.cells,
+      elapsedSeconds: this.elapsedSeconds,
+      isSolved: this.isSolved,
+      checkCount: this.checkCount,
+      undoCount: this.undoCount,
+      hintCount: this.hintCount,
+      eliminatedCombos: serializedEliminated,
+      stats: this.loadAllStats(),
+      shortcuts: this.shortcuts,
+    };
+  }
+
+  /**
+   * 套用雲端存檔並寫入本機快取
+   * @param {Object} data
+   */
+  applyCloudSavePayload(data) {
+    if (!data?.puzzle || !Array.isArray(data.cells) || data.cells.length !== 81) return;
+
+    this.puzzle = data.puzzle;
+    this.cells = data.cells.map((c) => ({
+      value: Number(c.value) || 0,
+      given: Boolean(c.given),
+      corner: Array.isArray(c.corner) ? c.corner : [],
+      center: Array.isArray(c.center) ? c.center : [],
+      color: c.color ?? null,
+    }));
+    this.elapsedSeconds = Number(data.elapsedSeconds) || 0;
+    this.isSolved = Boolean(data.isSolved);
+    this.checkCount = Number(data.checkCount) || 0;
+    this.undoCount = Number(data.undoCount) || 0;
+    this.hintCount = Number(data.hintCount) || 0;
+    this.eliminatedCombos = {};
+    if (data.eliminatedCombos && typeof data.eliminatedCombos === 'object') {
+      for (const [k, arr] of Object.entries(data.eliminatedCombos)) {
+        if (Array.isArray(arr)) {
+          this.eliminatedCombos[k] = new Set(arr);
+        }
+      }
+    }
+    if (data.stats && typeof data.stats === 'object' && typeof localStorage !== 'undefined') {
+      try {
+        localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(data.stats));
+      } catch {
+        // ignore
+      }
+    }
+    if (data.shortcuts && typeof data.shortcuts === 'object') {
+      this.updateShortcuts(data.shortcuts);
+    }
+
+    const rev = Number(data.revision) || 1;
+    this.baseCloudRevision = rev;
+    this.syncedRevision = rev;
+    this.localRevision = rev;
+    this.localUpdatedAt = data.updatedAt || new Date().toISOString();
+
+    this.selected = new Set([40]);
+    this.primaryCell = 40;
+    this.history = [];
+    this.future = [];
+    this.errorCells = new Set();
+    this.selectedArrowId = null;
+    this.victorySummary = null;
+    this.pendingDigit = null;
+    this.isPaused = false;
+    this.statusMessage = '已從雲端還原跨裝置進度';
+    this.saveProgress();
+    this.notify(false);
+    this.notifyTimer();
   }
 
   /**
@@ -342,6 +460,10 @@ class GameStore {
       this.checkCount = Number(data.checkCount) || 0;
       this.undoCount = Number(data.undoCount) || 0;
       this.hintCount = Number(data.hintCount) || 0;
+      this.localRevision = Number(data.localRevision) || 0;
+      this.syncedRevision = Number(data.syncedRevision) || 0;
+      this.baseCloudRevision = Number(data.baseCloudRevision) || 0;
+      this.localUpdatedAt = data.updatedAt || null;
       this.victorySummary = null;
       this.eliminatedCombos = {};
       if (data.eliminatedCombos && typeof data.eliminatedCombos === 'object') {
