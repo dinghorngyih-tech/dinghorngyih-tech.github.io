@@ -357,6 +357,177 @@
     .footer-nav a:hover {
       text-decoration: underline;
     }
+
+    .cloud-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .cloud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      flex-shrink: 0;
+    }
+
+    .sync-dot.synced { background: #2a9d8f; }
+    .sync-dot.syncing { background: #e9c46a; }
+    .sync-dot.offline { background: #e76f51; }
+    .sync-dot.error { background: var(--danger); }
+
+    .slot-select {
+      width: auto;
+      padding: 3px 6px;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+
+    .cloud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cloud-user-name {
+      font-size: 0.75rem;
+      color: var(--text-sub);
+      max-width: 110px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cloud-btn {
+      padding: 4px 9px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .cloud-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .cloud-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .modal-desc {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .compare-box {
+      background: var(--btn-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.78rem;
+      line-height: 1.5;
+    }
+
+    .compare-box h3 {
+      margin: 0 0 4px;
+      font-size: 0.84rem;
+      color: var(--accent);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .modal-btn.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
   </style>
 </head>
 <body data-theme="wood">
@@ -373,6 +544,25 @@
         </select>
       </div>
     </header>
+
+    <div class="cloud-bar">
+      <div class="cloud-left">
+        <span class="sync-pill">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncStatusText">訪客模式（本機存檔）</span>
+        </span>
+        <select id="slotSelect" class="slot-select" aria-label="選擇存檔格">
+          <option value="gomoku_slot1">存檔格 1</option>
+          <option value="gomoku_slot2">存檔格 2</option>
+          <option value="gomoku_slot3">存檔格 3</option>
+        </select>
+      </div>
+      <div class="cloud-actions">
+        <span id="cloudUserName" class="cloud-user-name" style="display:none;"></span>
+        <button id="syncNowBtn" class="cloud-btn" style="display:none;">立即同步</button>
+        <button id="authBtn" class="cloud-btn primary">Google 登入</button>
+      </div>
+    </div>
 
     <div class="stats-bar">
       <div class="stats-items">
@@ -447,8 +637,17 @@
     </div>
 
     <div class="footer-nav">
-      <span>15×15 標準棋盤・單機即時運算</span>
+      <span>15×15 標準棋盤・本機優先 + 雲端同步</span>
       <a href="../index.html">← 返回公告板</a>
+    </div>
+  </div>
+
+  <div id="syncModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="syncModalTitle">存檔同步確認</h2>
+      <p id="syncModalDesc" class="modal-desc"></p>
+      <div id="syncCompareGrid" class="compare-grid" style="display:none;"></div>
+      <div id="syncModalActions" class="modal-actions"></div>
     </div>
   </div>
 
@@ -470,6 +669,19 @@
 
       const STORAGE_STATS_KEY = 'gomoku_stats_v1';
       const STORAGE_PREFS_KEY = 'gomoku_prefs_v1';
+      const STORAGE_ACTIVE_SLOT_KEY = 'gomoku_active_slot_v1';
+      const STORAGE_SLOT_PREFIX = 'gomoku_save_v1_';
+      const CURRENT_SCHEMA_VERSION = 1;
+      const SYNC_DEBOUNCE_MS = 3500;
+      const FIREBASE_SDK_VERSION = '11.1.0';
+      const FIREBASE_CONFIG = {
+        apiKey: 'AIzaSyCFe9F5C1XLfEgDfgH9eWbe5vupbZVmcFk',
+        authDomain: 'dingding-board.firebaseapp.com',
+        projectId: 'dingding-board',
+        storageBucket: 'dingding-board.firebasestorage.app',
+        messagingSenderId: '661689386998',
+        appId: '1:661689386998:web:d98048be3c00322d87e9d7',
+      };
 
       // DOM elements
       const canvas = document.getElementById('boardCanvas');
@@ -492,6 +704,17 @@
       const undoBtn = document.getElementById('undoBtn');
       const hintBtn = document.getElementById('hintBtn');
       const restartBtn = document.getElementById('restartBtn');
+      const syncDot = document.getElementById('syncDot');
+      const syncStatusText = document.getElementById('syncStatusText');
+      const slotSelect = document.getElementById('slotSelect');
+      const cloudUserName = document.getElementById('cloudUserName');
+      const syncNowBtn = document.getElementById('syncNowBtn');
+      const authBtn = document.getElementById('authBtn');
+      const syncModalBackdrop = document.getElementById('syncModalBackdrop');
+      const syncModalTitle = document.getElementById('syncModalTitle');
+      const syncModalDesc = document.getElementById('syncModalDesc');
+      const syncCompareGrid = document.getElementById('syncCompareGrid');
+      const syncModalActions = document.getElementById('syncModalActions');
 
       // Game State
       let board = createEmptyBoard();
@@ -507,6 +730,17 @@
       let soundEnabled = true;
       let audioCtx = null;
       let stats = { black: 0, white: 0, draw: 0 };
+
+      // Cloud & Local Slot Sync State
+      let currentSlotId = 'gomoku_slot1';
+      let localRevision = 0;
+      let syncedRevision = 0;
+      let localDirty = false;
+      let localUpdatedAt = Date.now();
+      let fbServicesPromise = null;
+      let currentUser = null;
+      let syncTimer = null;
+      let syncState = 'guest'; // 'guest' | 'syncing' | 'synced' | 'offline' | 'error'
 
       function createEmptyBoard() {
         return Array.from({ length: SIZE }, () => Array(SIZE).fill(EMPTY));
@@ -579,59 +813,563 @@
       }
 
       // ========================
-      // Persistence
+      // Persistence & Cloud Sync
       // ========================
+      function getSlotStorageKey(slotId = currentSlotId) {
+        return `${STORAGE_SLOT_PREFIX}${slotId}`;
+      }
+
+      function migrateSaveData(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const version = Number(raw.schemaVersion) || 1;
+        if (version === CURRENT_SCHEMA_VERSION) {
+          return raw;
+        }
+        // Future schema migrations (v2, v3...) go here
+        return {
+          ...raw,
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+        };
+      }
+
+      function getCurrentPrefsObj() {
+        return {
+          theme: themeSelect.value,
+          sound: soundEnabled,
+          mode: modeSelect.value,
+          difficulty: difficultySelect.value,
+          depth: depthSelect.value,
+          speed: speedSelect.value,
+          forbidden: forbiddenToggle.checked,
+          confirmTap: confirmTapToggle.checked,
+        };
+      }
+
+      function applyPrefsObj(prefs) {
+        if (!prefs || typeof prefs !== 'object') return;
+        if (prefs.theme) themeSelect.value = prefs.theme;
+        if (typeof prefs.sound === 'boolean') soundEnabled = prefs.sound;
+        if (prefs.mode) modeSelect.value = prefs.mode;
+        if (prefs.difficulty) difficultySelect.value = prefs.difficulty;
+        if (prefs.depth) depthSelect.value = prefs.depth;
+        if (prefs.speed) speedSelect.value = prefs.speed;
+        if (typeof prefs.forbidden === 'boolean') forbiddenToggle.checked = prefs.forbidden;
+        if (typeof prefs.confirmTap === 'boolean') confirmTapToggle.checked = prefs.confirmTap;
+        applyTheme(themeSelect.value);
+        updateSoundButton();
+      }
+
+      function buildSavePayload(revisionOverride = null) {
+        const rev = revisionOverride !== null ? revisionOverride : localRevision;
+        return {
+          schemaVersion: CURRENT_SCHEMA_VERSION,
+          game: 'gomoku',
+          revision: rev,
+          updatedAt: localUpdatedAt,
+          stats: {
+            black: Number(stats.black) || 0,
+            white: Number(stats.white) || 0,
+            draw: Number(stats.draw) || 0,
+          },
+          prefs: getCurrentPrefsObj(),
+          currentMatch: {
+            history: history.map((m) => ({ r: m.r, c: m.c, color: m.color })),
+            mode: modeSelect.value,
+            gameOver: Boolean(gameOver),
+          },
+        };
+      }
+
+      function saveLocalSlot(markDirty = true, immediateCloud = false) {
+        if (markDirty) {
+          localDirty = true;
+          localUpdatedAt = Date.now();
+          localRevision = Math.max(localRevision + 1, syncedRevision + 1);
+        }
+        const record = {
+          ...buildSavePayload(),
+          syncedRevision,
+          localDirty,
+        };
+        try {
+          localStorage.setItem(getSlotStorageKey(), JSON.stringify(record));
+          localStorage.setItem(STORAGE_STATS_KEY, JSON.stringify(stats));
+          localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify(getCurrentPrefsObj()));
+        } catch (_) {}
+
+        if (markDirty && currentUser) {
+          if (immediateCloud) {
+            flushCloudSync();
+          } else {
+            scheduleCloudSync();
+          }
+        }
+      }
+
+      function reconstructBoardFromHistory(matchHistory) {
+        if (aiTimer) {
+          clearTimeout(aiTimer);
+          aiTimer = null;
+        }
+        if (warningTimer) {
+          clearTimeout(warningTimer);
+          warningTimer = null;
+        }
+        board = createEmptyBoard();
+        history = [];
+        winLine = null;
+        pendingMove = null;
+        aiThinking = false;
+        gameOver = false;
+
+        if (Array.isArray(matchHistory)) {
+          for (const m of matchHistory) {
+            if (m && inBounds(m.r, m.c) && (m.color === BLACK || m.color === WHITE)) {
+              board[m.r][m.c] = m.color;
+              history.push({ r: m.r, c: m.c, color: m.color });
+            }
+          }
+        }
+
+        if (history.length > 0) {
+          const last = history[history.length - 1];
+          const exactOnly = last.color === BLACK && forbiddenToggle.checked;
+          const win = checkWinAt(board, last.r, last.c, last.color, exactOnly);
+          if (win) {
+            gameOver = true;
+            winLine = win;
+          } else if (history.length === SIZE * SIZE) {
+            gameOver = true;
+          }
+        }
+
+        currentPlayer = history.length % 2 === 0 ? BLACK : WHITE;
+        updateStatus();
+        drawBoard();
+
+        if (!gameOver && !isHumanTurn()) {
+          scheduleAIMove();
+        }
+      }
+
+      function applySaveDataToGame(raw, options = {}) {
+        const data = migrateSaveData(raw);
+        if (!data) return false;
+
+        if (data.stats) {
+          stats = {
+            black: Number(data.stats.black) || 0,
+            white: Number(data.stats.white) || 0,
+            draw: Number(data.stats.draw) || 0,
+          };
+        }
+        renderStats();
+
+        if (data.prefs) {
+          applyPrefsObj(data.prefs);
+        }
+
+        localRevision = Number(data.revision) || 0;
+        localUpdatedAt = Number(data.updatedAt) || Date.now();
+        if (typeof options.syncedRevision === 'number') {
+          syncedRevision = options.syncedRevision;
+        }
+        if (typeof options.localDirty === 'boolean') {
+          localDirty = options.localDirty;
+        }
+
+        const matchHist = data.currentMatch?.history || [];
+        reconstructBoardFromHistory(matchHist);
+        saveLocalSlot(false);
+        return true;
+      }
+
       function loadState() {
+        try {
+          const savedSlot = localStorage.getItem(STORAGE_ACTIVE_SLOT_KEY);
+          if (savedSlot && ['gomoku_slot1', 'gomoku_slot2', 'gomoku_slot3'].includes(savedSlot)) {
+            currentSlotId = savedSlot;
+            slotSelect.value = savedSlot;
+          }
+        } catch (_) {}
+
+        try {
+          const slotRaw = JSON.parse(localStorage.getItem(getSlotStorageKey()));
+          if (slotRaw && typeof slotRaw === 'object') {
+            syncedRevision = Number(slotRaw.syncedRevision) || 0;
+            localDirty = Boolean(slotRaw.localDirty);
+            applySaveDataToGame(slotRaw, {
+              syncedRevision,
+              localDirty,
+            });
+            return;
+          }
+        } catch (_) {}
+
+        // Fallback: migrate legacy stats/prefs if present
         try {
           const savedStats = JSON.parse(localStorage.getItem(STORAGE_STATS_KEY));
           if (savedStats && typeof savedStats.black === 'number') {
             stats = {
               black: savedStats.black || 0,
               white: savedStats.white || 0,
-              draw: savedStats.draw || 0
+              draw: savedStats.draw || 0,
             };
           }
         } catch (_) {}
 
         try {
           const prefs = JSON.parse(localStorage.getItem(STORAGE_PREFS_KEY));
-          if (prefs) {
-            if (prefs.theme) themeSelect.value = prefs.theme;
-            if (typeof prefs.sound === 'boolean') soundEnabled = prefs.sound;
-            if (prefs.mode) modeSelect.value = prefs.mode;
-            if (prefs.difficulty) difficultySelect.value = prefs.difficulty;
-            if (prefs.depth) depthSelect.value = prefs.depth;
-            if (prefs.speed) speedSelect.value = prefs.speed;
-            if (typeof prefs.forbidden === 'boolean') forbiddenToggle.checked = prefs.forbidden;
-            if (typeof prefs.confirmTap === 'boolean') confirmTapToggle.checked = prefs.confirmTap;
-          }
+          if (prefs) applyPrefsObj(prefs);
         } catch (_) {}
 
         applyTheme(themeSelect.value);
         updateSoundButton();
         renderStats();
+        localRevision = 0;
+        syncedRevision = 0;
+        localDirty = false;
+        restartGame(false);
       }
 
       function saveStats() {
-        try {
-          localStorage.setItem(STORAGE_STATS_KEY, JSON.stringify(stats));
-        } catch (_) {}
         renderStats();
+        saveLocalSlot(true, true);
       }
 
       function savePrefs() {
+        saveLocalSlot(true, false);
+      }
+
+      function updateSyncUI() {
+        syncDot.className = 'sync-dot';
+        if (syncState === 'synced') {
+          syncDot.classList.add('synced');
+          syncStatusText.textContent = '已同步雲端';
+        } else if (syncState === 'syncing') {
+          syncDot.classList.add('syncing');
+          syncStatusText.textContent = '雲端同步中...';
+        } else if (syncState === 'offline') {
+          syncDot.classList.add('offline');
+          syncStatusText.textContent = '離線中（已存本機）';
+        } else if (syncState === 'error') {
+          syncDot.classList.add('error');
+          syncStatusText.textContent = '同步失敗（已存本機）';
+        } else {
+          syncStatusText.textContent = '訪客模式（本機存檔）';
+        }
+
+        if (currentUser) {
+          cloudUserName.style.display = 'inline';
+          cloudUserName.textContent = currentUser.displayName || currentUser.email || '已登入';
+          syncNowBtn.style.display = 'inline-block';
+          authBtn.textContent = '登出';
+          authBtn.classList.remove('primary');
+        } else {
+          cloudUserName.style.display = 'none';
+          syncNowBtn.style.display = 'none';
+          authBtn.textContent = 'Google 登入';
+          authBtn.classList.add('primary');
+        }
+      }
+
+      function hasMeaningfulLocalProgress() {
+        return (
+          history.length > 0 ||
+          stats.black > 0 ||
+          stats.white > 0 ||
+          stats.draw > 0
+        );
+      }
+
+      function summarizeSave(data) {
+        const modeMap = {
+          'pve-black': '人機（黑先）',
+          'pve-white': '人機（白後）',
+          pvp: '雙人對戰',
+        };
+        const m = modeMap[data?.currentMatch?.mode || data?.prefs?.mode] || '五子棋';
+        const moves = Array.isArray(data?.currentMatch?.history) ? data.currentMatch.history.length : 0;
+        const st = data?.stats || { black: 0, white: 0, draw: 0 };
+        const t = data?.updatedAt
+          ? new Date(data.updatedAt).toLocaleString('zh-TW', { hour12: false })
+          : '未知時間';
+        return {
+          modeLabel: m,
+          moves,
+          statsLabel: `黑 ${st.black || 0} / 白 ${st.white || 0} / 平 ${st.draw || 0}`,
+          updatedAt: t,
+          revision: Number(data?.revision) || 0,
+        };
+      }
+
+      function closeSyncModal() {
+        syncModalBackdrop.classList.remove('open');
+        syncModalActions.innerHTML = '';
+        syncCompareGrid.innerHTML = '';
+        syncCompareGrid.style.display = 'none';
+      }
+
+      function showGuestUploadModal(localData, onUpload, onSkip) {
+        const s = summarizeSave(localData);
+        syncModalTitle.textContent = '發現本機訪客進度';
+        syncModalDesc.textContent =
+          `雲端的「${slotSelect.options[slotSelect.selectedIndex].text}」目前是空的。是否要把你剛才在本機遊玩的進度上傳到雲端？`;
+        syncCompareGrid.style.display = 'grid';
+        syncCompareGrid.innerHTML = `
+          <div class="compare-box" style="grid-column: span 2;">
+            <h3>本機訪客存檔</h3>
+            <div>模式：${s.modeLabel}（目前第 ${s.moves} 手）</div>
+            <div>戰績：${s.statsLabel}</div>
+            <div>更新時間：${s.updatedAt}</div>
+          </div>
+        `;
+        syncModalActions.innerHTML = '';
+
+        const skipBtn = document.createElement('button');
+        skipBtn.className = 'modal-btn';
+        skipBtn.textContent = '暫不上傳';
+        skipBtn.onclick = () => {
+          closeSyncModal();
+          onSkip();
+        };
+
+        const uploadBtn = document.createElement('button');
+        uploadBtn.className = 'modal-btn primary';
+        uploadBtn.textContent = '上傳至雲端';
+        uploadBtn.onclick = async () => {
+          closeSyncModal();
+          await onUpload();
+        };
+
+        syncModalActions.append(skipBtn, uploadBtn);
+        syncModalBackdrop.classList.add('open');
+      }
+
+      function showConflictModal(localData, cloudData, onChooseLocal, onChooseCloud) {
+        const l = summarizeSave(localData);
+        const c = summarizeSave(cloudData);
+        syncModalTitle.textContent = '偵測到存檔衝突';
+        syncModalDesc.textContent =
+          '本機與雲端存檔都有更新紀錄，請選擇要保留哪一份進度（另一份將會被覆蓋）：';
+        syncCompareGrid.style.display = 'grid';
+        syncCompareGrid.innerHTML = `
+          <div class="compare-box">
+            <h3>📱 本機進度</h3>
+            <div>模式：${l.modeLabel}</div>
+            <div>進度：第 ${l.moves} 手</div>
+            <div>戰績：${l.statsLabel}</div>
+            <div>時間：${l.updatedAt}</div>
+          </div>
+          <div class="compare-box">
+            <h3>☁️ 雲端進度（v${c.revision}）</h3>
+            <div>模式：${c.modeLabel}</div>
+            <div>進度：第 ${c.moves} 手</div>
+            <div>戰績：${c.statsLabel}</div>
+            <div>時間：${c.updatedAt}</div>
+          </div>
+        `;
+        syncModalActions.innerHTML = '';
+
+        const localBtn = document.createElement('button');
+        localBtn.className = 'modal-btn';
+        localBtn.textContent = '保留本機（上傳覆蓋）';
+        localBtn.onclick = async () => {
+          closeSyncModal();
+          await onChooseLocal();
+        };
+
+        const cloudBtn = document.createElement('button');
+        cloudBtn.className = 'modal-btn primary';
+        cloudBtn.textContent = '使用雲端存檔';
+        cloudBtn.onclick = () => {
+          closeSyncModal();
+          onChooseCloud();
+        };
+
+        syncModalActions.append(localBtn, cloudBtn);
+        syncModalBackdrop.classList.add('open');
+      }
+
+      async function getFirebaseServices() {
+        if (fbServicesPromise) return fbServicesPromise;
+        fbServicesPromise = (async () => {
+          try {
+            const [appMod, authMod, fsMod] = await Promise.all([
+              import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app.js`),
+              import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-auth.js`),
+              import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-firestore.js`),
+            ]);
+            const app = appMod.getApps().length > 0
+              ? appMod.getApp()
+              : appMod.initializeApp(FIREBASE_CONFIG);
+            const auth = authMod.getAuth(app);
+            const db = fsMod.getFirestore(app);
+            const provider = new authMod.GoogleAuthProvider();
+            return { ready: true, app, auth, db, provider, authMod, fsMod };
+          } catch (err) {
+            console.warn('[Firebase] 無法載入服務，維持離線本機模式:', err);
+            return { ready: false };
+          }
+        })();
+        return fbServicesPromise;
+      }
+
+      function scheduleCloudSync() {
+        if (!currentUser) return;
+        if (syncTimer) clearTimeout(syncTimer);
+        syncState = 'syncing';
+        updateSyncUI();
+        syncTimer = setTimeout(() => {
+          syncTimer = null;
+          pushLocalToCloud();
+        }, SYNC_DEBOUNCE_MS);
+      }
+
+      async function flushCloudSync() {
+        if (syncTimer) {
+          clearTimeout(syncTimer);
+          syncTimer = null;
+        }
+        if (currentUser && localDirty) {
+          await pushLocalToCloud();
+        }
+      }
+
+      async function pushLocalToCloud(revisionOverride = null) {
+        if (!currentUser) return;
+        if (!navigator.onLine) {
+          syncState = 'offline';
+          updateSyncUI();
+          return;
+        }
+        const svc = await getFirebaseServices();
+        if (!svc.ready) {
+          syncState = 'offline';
+          updateSyncUI();
+          return;
+        }
+
+        syncState = 'syncing';
+        updateSyncUI();
+
         try {
-          localStorage.setItem(STORAGE_PREFS_KEY, JSON.stringify({
-            theme: themeSelect.value,
-            sound: soundEnabled,
-            mode: modeSelect.value,
-            difficulty: difficultySelect.value,
-            depth: depthSelect.value,
-            speed: speedSelect.value,
-            forbidden: forbiddenToggle.checked,
-            confirmTap: confirmTapToggle.checked
-          }));
-        } catch (_) {}
+          const nextRev = revisionOverride !== null
+            ? revisionOverride
+            : Math.max(localRevision, syncedRevision + 1);
+          localRevision = nextRev;
+          const payload = buildSavePayload(nextRev);
+          const ref = svc.fsMod.doc(svc.db, 'users', currentUser.uid, 'saves', currentSlotId);
+          await svc.fsMod.setDoc(ref, payload);
+          syncedRevision = nextRev;
+          localDirty = false;
+          saveLocalSlot(false);
+          syncState = 'synced';
+          updateSyncUI();
+        } catch (err) {
+          console.warn('[CloudSync] 上傳失敗:', err);
+          syncState = navigator.onLine ? 'error' : 'offline';
+          updateSyncUI();
+        }
+      }
+
+      async function syncSlotWithCloud() {
+        if (!currentUser) return;
+        if (!navigator.onLine) {
+          syncState = 'offline';
+          updateSyncUI();
+          return;
+        }
+        const svc = await getFirebaseServices();
+        if (!svc.ready) {
+          syncState = 'offline';
+          updateSyncUI();
+          return;
+        }
+
+        syncState = 'syncing';
+        updateSyncUI();
+
+        try {
+          const ref = svc.fsMod.doc(svc.db, 'users', currentUser.uid, 'saves', currentSlotId);
+          const snap = await svc.fsMod.getDoc(ref);
+
+          if (!snap.exists()) {
+            if (hasMeaningfulLocalProgress()) {
+              showGuestUploadModal(
+                buildSavePayload(),
+                async () => { await pushLocalToCloud(1); },
+                () => {
+                  syncedRevision = 0;
+                  localDirty = false;
+                  saveLocalSlot(false);
+                  syncState = 'synced';
+                  updateSyncUI();
+                }
+              );
+            } else {
+              syncedRevision = 0;
+              localDirty = false;
+              saveLocalSlot(false);
+              syncState = 'synced';
+              updateSyncUI();
+            }
+            return;
+          }
+
+          const cloudData = migrateSaveData(snap.data());
+          const cloudRev = Number(cloudData?.revision) || 1;
+
+          if (!localDirty || !hasMeaningfulLocalProgress()) {
+            applySaveDataToGame(cloudData, {
+              syncedRevision: cloudRev,
+              localDirty: false,
+            });
+            syncState = 'synced';
+            updateSyncUI();
+          } else if (cloudRev <= syncedRevision) {
+            await pushLocalToCloud(cloudRev + 1);
+          } else {
+            showConflictModal(
+              buildSavePayload(),
+              cloudData,
+              async () => {
+                await pushLocalToCloud(cloudRev + 1);
+              },
+              () => {
+                applySaveDataToGame(cloudData, {
+                  syncedRevision: cloudRev,
+                  localDirty: false,
+                });
+                syncState = 'synced';
+                updateSyncUI();
+              }
+            );
+          }
+        } catch (err) {
+          console.warn('[CloudSync] 讀取雲端失敗:', err);
+          syncState = navigator.onLine ? 'error' : 'offline';
+          updateSyncUI();
+        }
+      }
+
+      async function initFirebaseAuth() {
+        updateSyncUI();
+        const svc = await getFirebaseServices();
+        if (!svc.ready) {
+          syncState = navigator.onLine ? 'guest' : 'offline';
+          updateSyncUI();
+          return;
+        }
+        svc.authMod.onAuthStateChanged(svc.auth, async (user) => {
+          currentUser = user;
+          if (!user) {
+            syncState = navigator.onLine ? 'guest' : 'offline';
+            updateSyncUI();
+            return;
+          }
+          await syncSlotWithCloud();
+        });
       }
 
       function renderStats() {
@@ -1147,6 +1885,7 @@
         currentPlayer = currentPlayer === BLACK ? WHITE : BLACK;
         updateStatus();
         drawBoard();
+        saveLocalSlot(true, false);
 
         if (!gameOver && !isHumanTurn()) {
           scheduleAIMove();
@@ -1255,6 +1994,7 @@
         currentPlayer = history.length % 2 === 0 ? BLACK : WHITE;
         updateStatus();
         drawBoard();
+        saveLocalSlot(true, false);
       }
 
       function showHint() {
@@ -1267,7 +2007,7 @@
         }
       }
 
-      function restartGame() {
+      function restartGame(shouldSave = true) {
         if (aiTimer) {
           clearTimeout(aiTimer);
           aiTimer = null;
@@ -1285,6 +2025,9 @@
         aiThinking = false;
         updateStatus();
         drawBoard();
+        if (shouldSave) {
+          saveLocalSlot(true, false);
+        }
 
         if (!isHumanTurn()) {
           scheduleAIMove();
@@ -1558,13 +2301,101 @@
 
       undoBtn.addEventListener('click', undoMove);
       hintBtn.addEventListener('click', showHint);
-      restartBtn.addEventListener('click', restartGame);
+      restartBtn.addEventListener('click', () => restartGame(true));
+
+      authBtn.addEventListener('click', async () => {
+        const svc = await getFirebaseServices();
+        if (!svc.ready) {
+          showWarning('目前離線或無法連線至登入服務');
+          return;
+        }
+        if (currentUser) {
+          await flushCloudSync();
+          await svc.authMod.signOut(svc.auth);
+          currentUser = null;
+          syncState = 'guest';
+          updateSyncUI();
+        } else {
+          try {
+            await svc.authMod.signInWithPopup(svc.auth, svc.provider);
+          } catch (err) {
+            if (err?.code === 'auth/popup-blocked' || err?.code === 'auth/operation-not-supported-in-this-environment') {
+              await svc.authMod.signInWithRedirect(svc.auth, svc.provider);
+            } else if (err?.code !== 'auth/popup-closed-by-user') {
+              showWarning('登入失敗，請稍後再試');
+            }
+          }
+        }
+      });
+
+      syncNowBtn.addEventListener('click', async () => {
+        if (!currentUser) return;
+        if (localDirty) {
+          await flushCloudSync();
+        } else {
+          await syncSlotWithCloud();
+        }
+      });
+
+      slotSelect.addEventListener('change', async () => {
+        saveLocalSlot(false);
+        currentSlotId = slotSelect.value;
+        try {
+          localStorage.setItem(STORAGE_ACTIVE_SLOT_KEY, currentSlotId);
+        } catch (_) {}
+
+        let loaded = false;
+        try {
+          const raw = JSON.parse(localStorage.getItem(getSlotStorageKey()));
+          if (raw && typeof raw === 'object') {
+            syncedRevision = Number(raw.syncedRevision) || 0;
+            localDirty = Boolean(raw.localDirty);
+            loaded = applySaveDataToGame(raw, { syncedRevision, localDirty });
+          }
+        } catch (_) {}
+
+        if (!loaded) {
+          localRevision = 0;
+          syncedRevision = 0;
+          localDirty = false;
+          restartGame(false);
+        }
+
+        if (currentUser) {
+          await syncSlotWithCloud();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') {
+          flushCloudSync();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        flushCloudSync();
+      });
+
+      window.addEventListener('online', () => {
+        if (currentUser) {
+          if (localDirty) flushCloudSync();
+          else syncSlotWithCloud();
+        } else {
+          syncState = 'guest';
+          updateSyncUI();
+        }
+      });
+
+      window.addEventListener('offline', () => {
+        syncState = 'offline';
+        updateSyncUI();
+      });
 
       window.addEventListener('resize', drawBoard);
 
       // Initialize
       loadState();
-      restartGame();
+      initFirebaseAuth();
     })();
   </script>
 </body>
