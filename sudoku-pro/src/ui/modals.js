@@ -500,3 +500,188 @@ export function openPuzzleCodeModal(currentCode, onLoadCode) {
   });
   inputEl?.focus();
 }
+
+/**
+ * 雲端帳號登入 / 同步狀態彈窗
+ */
+export function openCloudAuthModal(syncState, handlers = {}) {
+  const root = modalRoot();
+  if (!root) return;
+
+  const user = syncState.user;
+  const lastSyncStr = syncState.lastSyncAt
+    ? syncState.lastSyncAt.toLocaleTimeString('zh-TW', { hour12: false })
+    : '尚未同步';
+
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" id="cloud-modal-backdrop">
+      <div class="bg-surface-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold text-white">雲端跨裝置存檔</h2>
+            <p class="text-xs text-slate-400 mt-0.5">本機離線可隨時遊玩，登入後自動同步至 Firestore</p>
+          </div>
+          <button id="cloud-modal-close" class="text-slate-400 hover:text-white text-lg px-2">✕</button>
+        </div>
+
+        <div class="p-5 space-y-4 text-xs">
+          ${
+            user
+              ? `
+            <div class="bg-surface-800/70 border border-slate-700/80 rounded-xl p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">登入帳號</span>
+                <span class="font-semibold text-white">${user.displayName || user.email || 'Google 玩家'}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">存檔路徑</span>
+                <span class="font-mono text-[11px] text-sky-300">users/${user.uid.slice(0, 6)}.../saves/${syncState.slotId}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400">同步狀態</span>
+                <span class="text-emerald-300 font-medium">${syncState.syncStatus}（${lastSyncStr}）</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="btn-sync-now" class="py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
+                立即同步至雲端
+              </button>
+              <button id="btn-sign-out" class="py-2.5 px-3 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 font-medium transition">
+                登出（訪客模式）
+              </button>
+            </div>
+          `
+              : `
+            <div class="bg-surface-800/60 border border-slate-700/70 rounded-xl p-4 text-slate-300 leading-relaxed">
+              目前為 <strong class="text-white">訪客模式</strong>：您的解題進度、筆記與最佳紀錄已安全保存在本機裝置中。登入 Google 帳號後即可跨電腦、平板與手機同步存檔！
+            </div>
+            <div id="cloud-auth-error" class="text-rose-400 text-xs min-h-[16px]"></div>
+            <button id="btn-google-signin" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-bold text-xs transition flex items-center justify-center gap-2 shadow-lg">
+              <span>使用 Google 帳號登入並開啟同步</span>
+            </button>
+          `
+          }
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#cloud-modal-close')?.addEventListener('click', closeModal);
+  root.querySelector('#cloud-modal-backdrop')?.addEventListener('click', (e) => {
+    if (e.target === root.querySelector('#cloud-modal-backdrop')) closeModal();
+  });
+
+  root.querySelector('#btn-google-signin')?.addEventListener('click', async () => {
+    const errEl = root.querySelector('#cloud-auth-error');
+    try {
+      await handlers.onSignIn?.();
+      closeModal();
+    } catch (err) {
+      if (errEl) errEl.textContent = err?.message || '登入失敗，請稍後再試';
+    }
+  });
+
+  root.querySelector('#btn-sync-now')?.addEventListener('click', async () => {
+    await handlers.onSyncNow?.();
+    closeModal();
+  });
+
+  root.querySelector('#btn-sign-out')?.addEventListener('click', async () => {
+    await handlers.onSignOut?.();
+    closeModal();
+  });
+}
+
+/**
+ * 訪客登入後詢問是否上傳本機進度至雲端
+ */
+export function openGuestUploadModal({ localSummary, onUpload, onSkip }) {
+  const root = modalRoot();
+  if (!root) return;
+
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-surface-900 border border-slate-700 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800">
+          <h2 class="text-base font-bold text-white">上傳訪客本機進度？</h2>
+          <p class="text-xs text-slate-400 mt-0.5">您的雲端尚無存檔，偵測到本機有未同步的遊玩進度</p>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+          <div class="bg-surface-800/70 border border-slate-700 rounded-xl p-3.5 space-y-1 text-slate-300">
+            <div>模式：<strong class="text-white">${localSummary.modeLabel}</strong>（題號 <span class="font-mono text-sky-300">${localSummary.code}</span>）</div>
+            <div>已填格數：<strong class="text-white">${localSummary.filledCount}</strong> 格 ｜ 耗時：<strong class="text-white font-mono">${localSummary.timeLabel}</strong></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-guest-upload" class="py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
+              上傳為雲端存檔
+            </button>
+            <button id="btn-guest-skip" class="py-2.5 px-3 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 transition">
+              暫不上傳
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#btn-guest-upload')?.addEventListener('click', async () => {
+    closeModal();
+    await onUpload?.();
+  });
+  root.querySelector('#btn-guest-skip')?.addEventListener('click', () => {
+    closeModal();
+    onSkip?.();
+  });
+}
+
+/**
+ * 雲端與本機進度衝突選擇彈窗
+ */
+export function openSyncConflictModal({ cloudSummary, localSummary, onChooseCloud, onChooseLocal }) {
+  const root = modalRoot();
+  if (!root) return;
+
+  root.innerHTML = `
+    <div class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-surface-900 border border-slate-700 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800">
+          <h2 class="text-base font-bold text-white">偵測到本機與雲端進度不同</h2>
+          <p class="text-xs text-slate-400 mt-0.5">為避免新進度被舊存檔覆蓋，請選擇要保留哪一份存檔</p>
+        </div>
+        <div class="p-5 space-y-4 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-surface-800/70 border border-sky-500/40 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-bold text-sky-300">☁️ 雲端存檔 (Rev ${cloudSummary.revision})</div>
+              <div class="text-slate-200">${cloudSummary.modeLabel} · <span class="font-mono">${cloudSummary.code}</span></div>
+              <div class="text-slate-400">已填 ${cloudSummary.filledCount} 格 · 耗時 ${cloudSummary.timeLabel}</div>
+              <div class="text-[11px] text-slate-500">${cloudSummary.updatedAt}</div>
+              <button id="btn-choose-cloud" class="mt-2 w-full py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition">
+                採用雲端存檔
+              </button>
+            </div>
+
+            <div class="bg-surface-800/70 border border-amber-500/40 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-bold text-amber-300">💻 本機存檔</div>
+              <div class="text-slate-200">${localSummary.modeLabel} · <span class="font-mono">${localSummary.code}</span></div>
+              <div class="text-slate-400">已填 ${localSummary.filledCount} 格 · 耗時 ${localSummary.timeLabel}</div>
+              <div class="text-[11px] text-slate-500">${localSummary.updatedAt}</div>
+              <button id="btn-choose-local" class="mt-2 w-full py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold transition">
+                以本機覆蓋雲端
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  root.querySelector('#btn-choose-cloud')?.addEventListener('click', () => {
+    closeModal();
+    onChooseCloud?.();
+  });
+  root.querySelector('#btn-choose-local')?.addEventListener('click', async () => {
+    closeModal();
+    await onChooseLocal?.();
+  });
+}
