@@ -374,12 +374,12 @@ function fmtSec(s) {
 
 function updateTimerUI() {
   if (playTypeSelect.value === PLAY_TYPES.PVE || currentMode === GAME_MODES.PUZZLE) {
-    p0Timer.textContent = 'AI 模式不限時';
-    p1Timer.textContent = `難度：${aiLevelSelect.options[aiLevelSelect.selectedIndex].text}`;
+    p0Timer.textContent = '不限時';
+    p1Timer.textContent = aiLevelSelect.options[aiLevelSelect.selectedIndex].text;
     return;
   }
-  p0Timer.textContent = `${fmtSec(clocks.p0Total)}（步 ${clocks.stepLeft}s）`;
-  p1Timer.textContent = `${fmtSec(clocks.p1Total)}（步 ${clocks.stepLeft}s）`;
+  p0Timer.textContent = `${fmtSec(clocks.p0Total)} (${clocks.stepLeft}s)`;
+  p1Timer.textContent = `${fmtSec(clocks.p1Total)} (${clocks.stepLeft}s)`;
 }
 
 function getActiveSideIndex() {
@@ -722,14 +722,14 @@ function renderAll() {
   const viewLastMove = displayRecord ? displayRecord.lastMove : lastMove;
 
   if (viewState.mode === 'dark') {
-    const c0 = viewState.sideColors[0] === RED ? '🔴 紅方' : (viewState.sideColors[0] === BLACK ? '⚫ 黑方' : '未定色');
-    const c1 = viewState.sideColors[1] === RED ? '🔴 紅方' : (viewState.sideColors[1] === BLACK ? '⚫ 黑方' : '未定色');
-    p0Label.textContent = `玩家 1（${c0}）`;
-    p1Label.textContent = `${playTypeSelect.value === PLAY_TYPES.PVE ? 'AI' : '玩家 2'}（${c1}）`;
+    const c0 = viewState.sideColors[0] === RED ? '🔴 ' : (viewState.sideColors[0] === BLACK ? '⚫ ' : '');
+    const c1 = viewState.sideColors[1] === RED ? '🔴 ' : (viewState.sideColors[1] === BLACK ? '⚫ ' : '');
+    p0Label.textContent = `${c0}玩家1`;
+    p1Label.textContent = `${c1}${playTypeSelect.value === PLAY_TYPES.PVE ? 'AI' : '玩家2'}`;
     endComboBtn.classList.toggle('hidden', !viewState.comboFrom || reviewMode);
   } else {
-    p0Label.textContent = '🔴 紅方（先手）';
-    p1Label.textContent = (currentMode === GAME_MODES.PUZZLE || playTypeSelect.value === PLAY_TYPES.PVE) ? '⚫ 黑方（AI）' : '⚫ 黑方（後手）';
+    p0Label.textContent = '🔴 紅方';
+    p1Label.textContent = (currentMode === GAME_MODES.PUZZLE || playTypeSelect.value === PLAY_TYPES.PVE) ? '⚫ AI' : '⚫ 黑方';
     endComboBtn.classList.add('hidden');
   }
 
