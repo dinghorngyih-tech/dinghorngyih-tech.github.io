@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>台灣暗棋 & 傳統象棋 — 雙模式對戰平台</title>
+  <style>
+    :root {
+      --bg-page: #f5efe6;
+      --bg-card: #fffcf7;
+      --text-main: #2c241b;
+      --text-sub: #6e5d4f;
+      --border-color: #dfd3c3;
+      --accent: #b85d19;
+      --accent-text: #ffffff;
+      --btn-bg: #efe6d8;
+      --btn-hover: #e3d5c1;
+      --danger: #d62828;
+      --success: #1b8a5a;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100dvh;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--btn-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .cloud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.78rem;
+    }
+
+    .sync-pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #9ca3af; }
+    .sync-dot.synced { background: #10b981; }
+    .sync-dot.syncing { background: #f59e0b; }
+    .sync-dot.offline { background: #f97316; }
+    .sync-dot.error { background: var(--danger); }
+
+    select, input[type="number"] {
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .lobby-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 0.72rem; color: var(--text-sub); font-weight: 700; }
+
+    .toggle-list {
+      grid-column: span 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border-color);
+      font-size: 0.78rem;
+    }
+
+    .toggle-item { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .toggle-item input { accent-color: var(--accent); }
+
+    .players-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .player-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-card);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .player-box.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(184, 93, 25, 0.16);
+    }
+
+    .timer-badge {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .status-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.86rem;
+      font-weight: 700;
+      gap: 8px;
+    }
+
+    .board-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .board-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      user-select: none;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .puzzle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .puzzle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--btn-bg);
+      border: 1px solid var(--border-color);
+    }
+
+    .review-panel { display: flex; flex-direction: column; gap: 10px; }
+    .winrate-svg { width: 100%; height: auto; background: var(--btn-bg); border-radius: 8px; }
+
+    .timeline-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .move-log {
+      max-height: 170px;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 0;
+    }
+
+    .move-chip {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--btn-bg);
+      font-size: 0.76rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .move-chip.active {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-card h2 { margin: 0; font-size: 1rem; }
+    .modal-desc { margin: 0; font-size: 0.84rem; color: var(--text-sub); line-height: 1.45; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>台灣暗棋 &amp; 傳統象棋</h1>
+      <div class="header-actions">
+        <button id="soundBtn" class="btn">🔊 音效開</button>
+        <a href="../../index.html" class="btn" style="text-decoration:none;">公告板</a>
+      </div>
+    </header>
+
+    <div class="card cloud-bar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="sync-pill">
+          <span id="syncDot" class="sync-dot"></span>
+          <span id="syncText">訪客模式（本機存檔）</span>
+        </span>
+        <select id="slotSelect" aria-label="存檔格">
+          <option value="xiangqi_slot1">存檔 1</option>
+          <option value="xiangqi_slot2">存檔 2</option>
+          <option value="xiangqi_slot3">存檔 3</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <span id="userLabel" style="font-size:0.75rem;color:var(--text-sub);" class="hidden"></span>
+        <button id="syncNowBtn" class="btn hidden">立即同步</button>
+        <button id="authBtn" class="btn primary">Google 登入</button>
+      </div>
+    </div>
+
+    <!-- 首頁雙模式大廳 -->
+    <div class="lobby-tabs" role="tablist">
+      <button id="tabDark" class="tab-btn active" role="tab">台灣暗棋 4×8</button>
+      <button id="tabXiangqi" class="tab-btn" role="tab">傳統象棋 9×10</button>
+      <button id="tabPuzzle" class="tab-btn" role="tab">殘局挑戰</button>
+    </div>
+
+    <!-- 開房與規則面板 -->
+    <div id="setupPanel" class="card setup-grid">
+      <div class="field">
+        <label for="playTypeSelect">對戰模式</label>
+        <select id="playTypeSelect">
+          <option value="pve">單人 AI 對戰</option>
+          <option value="pvp">雙人模擬對戰（含悔棋請求）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="aiLevelSelect">AI 棋力</label>
+        <select id="aiLevelSelect">
+          <option value="novice">新手</option>
+          <option value="advanced" selected>進階</option>
+          <option value="master">大師</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="totalTimeSelect">總局時（雙人）</label>
+        <select id="totalTimeSelect">
+          <option value="300">5 分鐘</option>
+          <option value="600" selected>10 分鐘</option>
+          <option value="900">15 分鐘</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="stepTimeSelect">步時倒數（雙人）</label>
+        <select id="stepTimeSelect">
+          <option value="30">30 秒</option>
+          <option value="60" selected>60 秒</option>
+          <option value="90">90 秒</option>
+        </select>
+      </div>
+
+      <div id="darkRulesRow" class="toggle-list">
+        <label class="toggle-item"><input type="checkbox" id="ruleCannonDark" /> 允許炮跳吃暗棋</label>
+        <label class="toggle-item"><input type="checkbox" id="ruleDarkCapture" /> 允許暗吃</label>
+        <label class="toggle-item"><input type="checkbox" id="ruleCombo" /> 開啟連吃</label>
+      </div>
+    </div>
+
+    <!-- 殘局挑戰面板 -->
+    <div id="puzzlePanel" class="card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>殘局挑戰題庫（紅先）</strong>
+        <button id="puzzleHintBtn" class="btn">💡 提示</button>
+      </div>
+      <div id="puzzleList" class="puzzle-list"></div>
+      <p id="puzzleHintBox" class="modal-desc hidden" style="margin-top:8px;padding:8px;background:var(--btn-bg);border-radius:8px;"></p>
+    </div>
+
+    <!-- 對戰室 -->
+    <div class="players-bar">
+      <div id="p0Box" class="player-box active">
+        <span id="p0Label">玩家 1</span>
+        <span id="p0Timer" class="timer-badge">--:--</span>
+      </div>
+      <div id="p1Box" class="player-box">
+        <span id="p1Label">AI 對手</span>
+        <span id="p1Timer" class="timer-badge">--:--</span>
+      </div>
+    </div>
+
+    <div class="card status-banner">
+      <span id="turnStatus">準備開局</span>
+      <span id="extraStatus" style="font-size:0.78rem;color:var(--text-sub);">第 0 步</span>
+    </div>
+
+    <div id="boardContainer" class="board-container"></div>
+
+    <div class="action-grid">
+      <button id="undoBtn" class="btn">↩ 悔棋</button>
+      <button id="endComboBtn" class="btn hidden">結束連吃</button>
+      <button id="reviewToggleBtn" class="btn">📊 覆盤</button>
+      <button id="newGameBtn" class="btn primary">🔄 新局</button>
+    </div>
+
+    <div class="card stats-row">
+      <span id="statsSummary">總場次：0｜勝：0｜敗：0｜和：0</span>
+      <button id="resetStatsBtn" class="btn" style="padding:3px 8px;font-size:0.72rem;">歸零</button>
+    </div>
+
+    <!-- 對局覆盤分析頁 -->
+    <div id="reviewPanel" class="card review-panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>對局覆盤與勝率分析</strong>
+        <button id="copyNotationBtn" class="btn">📋 一鍵複製棋譜</button>
+      </div>
+      <div id="winRateChart"></div>
+      <div class="timeline-controls">
+        <div style="display:flex;gap:4px;">
+          <button id="revFirstBtn" class="btn">|&lt;</button>
+          <button id="revPrevBtn" class="btn">&lt;</button>
+          <button id="revPlayBtn" class="btn primary">▶ 播放</button>
+          <button id="revNextBtn" class="btn">&gt;</button>
+          <button id="revLastBtn" class="btn">&gt;|</button>
+        </div>
+        <span id="revStepLabel" style="font-size:0.78rem;font-weight:700;">0 / 0</span>
+      </div>
+      <div id="moveLog" class="move-log"></div>
+    </div>
+  </div>
+
+  <!-- 通用彈窗（悔棋請求 / 雲端衝突 / 訪客上傳） -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="modalTitle">提示</h2>
+      <p id="modalDesc" class="modal-desc"></p>
+      <div id="modalBody"></div>
+      <div id="modalActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
