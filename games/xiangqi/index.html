@@ -161,14 +161,23 @@
     }
 
     .player-box {
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 10px;
       border: 1.5px solid var(--border-color);
       background: var(--bg-card);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.82rem;
+      gap: 6px;
+      font-size: 0.78rem;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .player-box > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .player-box.active {
@@ -179,8 +188,9 @@
     .timer-badge {
       font-variant-numeric: tabular-nums;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       color: var(--text-sub);
+      flex-shrink: 0;
     }
 
     .status-banner {
