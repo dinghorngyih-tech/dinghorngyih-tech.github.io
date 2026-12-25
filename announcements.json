@@ -1,7 +1,7 @@
 {
   "boardTitle": "丁丁的下半場",
   "boardSubtitle": "珍惜已經俱足的因緣，不為尚未擁有的事物，辜負眼前的美好。",
-  "lastUpdated": "2026-12-20",
+  "lastUpdated": "2026-12-25",
   "countdowns": [
     {
       "id": "cd-xmas",
@@ -33,6 +33,22 @@
     }
   ],
   "announcements": [
+    {
+      "id": "ann-009",
+      "title": "「台灣暗棋 4×8 & 傳統象棋 9×10」雙模式對戰平台",
+      "category": "作品分享",
+      "pinned": true,
+      "date": "2026-12-25",
+      "author": "管理員",
+      "tags": ["象棋", "台灣暗棋", "殘局挑戰", "覆盤分析"],
+      "summary": "一鍵切換台灣暗棋（4×8）、傳統大盤象棋（9×10）與殘局挑戰題庫！支援三段 AI、雙人模擬對戰與計時、對局覆盤勝率曲線與 Firebase 跨裝置存檔。",
+      "content": [
+        "新上架 **台灣暗棋 & 傳統象棋 雙模式對戰平台**，手機優先點擊落子設計！",
+        "- **遊玩網址（Firebase）**：[https://dingding-board.web.app/games/xiangqi/](https://dingding-board.web.app/games/xiangqi/)",
+        "- **遊玩網址（GitHub Pages）**：[https://dinghorngyih-tech.github.io/games/xiangqi/](https://dinghorngyih-tech.github.io/games/xiangqi/)",
+        "- **特色功能**：台灣暗棋首翻定色／50 步和局／自訂炮跳吃與連吃開關；傳統象棋完整馬腳象眼／王見王過濾／將軍絕殺提示；內建 5 題經典殘局與覆盤勝率曲線圖。"
+      ]
+    },
     {
       "id": "ann-008",
       "title": "「SudokuPad Pro」重度解謎者專用數獨工作台（經典／殺手／箭頭）",
