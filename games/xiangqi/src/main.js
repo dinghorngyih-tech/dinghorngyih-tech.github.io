@@ -21,6 +21,7 @@ import {
 } from './core/ai.js';
 import { renderDarkChessSvg, renderXiangqiSvg } from './ui/boardSvg.js';
 import { renderWinRateChart, buildNotationText } from './ui/reviewView.js';
+import { launchFireworks, stopFireworks } from './ui/fireworks.js';
 import { XiangqiCloudSync } from './store/cloudSync.js';
 
 const FALLBACK_PUZZLES = [
@@ -307,6 +308,7 @@ function recordSnapshot(state, notation, moveInfo, prevEvalRed) {
 }
 
 function startNewGame(saveAfter = true) {
+  stopFireworks();
   if (aiTimer) clearTimeout(aiTimer);
   aiBusy = false;
   selected = null;
@@ -523,6 +525,12 @@ function scheduleAiMove() {
 
 function onGameEnded() {
   playSound('win');
+  const isDraw = gameState.mode === 'dark'
+    ? gameState.winnerSide === 'draw'
+    : gameState.winnerColor === 'draw';
+  if (!isDraw) {
+    launchFireworks();
+  }
   stats.totalGames += 1;
   if (gameState.mode === 'dark') {
     if (gameState.winnerSide === 'draw') stats.draws += 1;
