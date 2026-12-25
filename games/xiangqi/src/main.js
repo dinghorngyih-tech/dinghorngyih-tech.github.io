@@ -66,6 +66,7 @@ const extraStatus = document.getElementById('extraStatus');
 const boardContainer = document.getElementById('boardContainer');
 
 const undoBtn = document.getElementById('undoBtn');
+const offerDrawBtn = document.getElementById('offerDrawBtn');
 const endComboBtn = document.getElementById('endComboBtn');
 const reviewToggleBtn = document.getElementById('reviewToggleBtn');
 const newGameBtn = document.getElementById('newGameBtn');
@@ -585,6 +586,53 @@ endComboBtn.addEventListener('click', () => {
   }
 });
 
+function acceptDrawAgreement(reason = '雙方協議和局') {
+  if (isGameFinished()) return;
+  if (gameState.mode === 'dark') {
+    gameState.winnerSide = 'draw';
+    gameState.endReason = reason;
+  } else {
+    gameState.winnerColor = 'draw';
+    gameState.endReason = reason;
+  }
+  selected = null;
+  legalTargets = [];
+  onGameEnded();
+  renderAll();
+}
+
+offerDrawBtn.addEventListener('click', () => {
+  if (aiBusy || reviewMode || isGameFinished() || currentMode === GAME_MODES.PUZZLE) return;
+
+  if (playTypeSelect.value === PLAY_TYPES.PVP) {
+    openModal({
+      title: '互動式提和請求',
+      desc: '目前行棋方提出和局（認和）請求，對手是否同意和棋？',
+      buttons: [
+        { label: '拒絕繼續', onClick: () => {} },
+        { label: '同意和局', primary: true, onClick: () => acceptDrawAgreement('雙方協議和局') },
+      ],
+    });
+    return;
+  }
+
+  // 單人 AI 模式：依盤面評估決定是否接受提和
+  const aiScore = gameState.mode === 'dark'
+    ? evaluateDarkState(gameState, 1, true)
+    : evaluateXiangqiBoard(gameState, BLACK);
+  const longStall = gameState.mode === 'dark' && gameState.noProgressMoves >= 12;
+
+  if (aiScore <= 120 || longStall) {
+    acceptDrawAgreement('AI 同意和局');
+  } else {
+    openModal({
+      title: 'AI 拒絕提和',
+      desc: 'AI 評估目前盤面仍有優勢，暫時不同意和局，請繼續對戰！',
+      buttons: [{ label: '繼續對戰', primary: true, onClick: () => {} }],
+    });
+  }
+});
+
 // ========================
 // 覆盤分析
 // ========================
@@ -711,6 +759,7 @@ function renderAll() {
   }
 
   undoBtn.disabled = aiBusy || reviewMode || historyRecords.length <= 1;
+  offerDrawBtn.disabled = aiBusy || reviewMode || isGameFinished() || currentMode === GAME_MODES.PUZZLE;
 
   if (viewState.mode === 'dark') {
     renderDarkChessSvg(boardContainer, viewState, {
