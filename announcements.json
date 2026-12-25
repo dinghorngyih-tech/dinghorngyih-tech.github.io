@@ -44,8 +44,7 @@
       "summary": "一鍵切換台灣暗棋（4×8）、傳統大盤象棋（9×10）與殘局挑戰題庫！支援三段 AI、雙人模擬對戰與計時、對局覆盤勝率曲線與 Firebase 跨裝置存檔。",
       "content": [
         "新上架 **台灣暗棋 & 傳統象棋 雙模式對戰平台**，手機優先點擊落子設計！",
-        "- **遊玩網址（Firebase）**：[https://dingding-board.web.app/games/xiangqi/](https://dingding-board.web.app/games/xiangqi/)",
-        "- **遊玩網址（GitHub Pages）**：[https://dinghorngyih-tech.github.io/games/xiangqi/](https://dinghorngyih-tech.github.io/games/xiangqi/)",
+        "- **遊玩網址**：[https://dingding-board.web.app/games/xiangqi/](https://dingding-board.web.app/games/xiangqi/)",
         "- **特色功能**：台灣暗棋首翻定色／50 步和局／自訂炮跳吃與連吃開關；傳統象棋完整馬腳象眼／王見王過濾／將軍絕殺提示；內建 5 題經典殘局與覆盤勝率曲線圖。"
       ]
     },
@@ -60,7 +59,7 @@
       "summary": "支援經典數獨、全空盤殺手數獨與箭頭數獨！內建 Web Worker 唯一解引擎、三層筆記、多格拖曳框選、雙擊全選、殺手籠子計算器與進度自動存檔。",
       "content": [
         "新上架 **SudokuPad Pro（重度解謎者專用數獨工作台）**，電腦與平板／手機皆可流暢遊玩！",
-        "- **遊玩網址**：[https://dinghorngyih-tech.github.io/sudoku-pro/](https://dinghorngyih-tech.github.io/sudoku-pro/)",
+        "- **遊玩網址**：[https://dingding-board.web.app/sudoku-pro/](https://dingding-board.web.app/sudoku-pro/)",
         "- **三種模式**：經典數獨（Classic）、零提示全空盤殺手數獨（Killer Sudoku）、箭頭數獨（Arrow Sudoku），全部經由 Web Worker 唯一解驗證。",
         "- **進階操作**：支援確定數字／角落筆記／中央筆記三層輸入（支援 `Shift` / `Alt` 臨時切換）、推理塗色盤、雙擊全選同數、殺手籠子組合計算器與自動存檔接續進度。"
       ]
@@ -76,7 +75,7 @@
       "summary": "支援人機對戰（三種棋力與推演深度）、雙人輪流對戰、黑棋禁手規則、手機防誤觸確認與四種視覺風格！",
       "content": [
         "新上架 **五子棋 Gomoku（進階 AI 與禁手規則版）**，手機與電腦都能順暢遊玩！",
-        "- **遊玩網址**：[https://dinghorngyih-tech.github.io/games/gomoku.html](https://dinghorngyih-tech.github.io/games/gomoku.html)",
+        "- **遊玩網址**：[https://dingding-board.web.app/games/gomoku.html](https://dingding-board.web.app/games/gomoku.html)",
         "- **功能特色**：支援人機（執黑先／執白後）與雙人對戰、1～3 層 AI 推演、黑棋禁手（三三／四四／長連）、悔棋與提示功能、經典原木／水墨禪風／暗夜霓虹／溫暖洋流四種主題切換。"
       ]
     },
@@ -91,7 +90,7 @@
       "summary": "整理「電解水」實驗 6 步驟向量圖解、藥品器材與正氧負氫考試重點，點擊圖卡即可放大檢視！",
       "content": [
         "幫大家整理好國中理化 **電解水（Electrolysis of Water）** 的一頁式實驗圖解，歡迎課前預習或課後複習使用！",
-        "- **實驗圖解網頁**：[https://dinghorngyih-tech.github.io/chem/electrolysis.html](https://dinghorngyih-tech.github.io/chem/electrolysis.html)",
+        "- **實驗圖解網頁**：[https://dingding-board.web.app/chem/electrolysis.html](https://dingding-board.web.app/chem/electrolysis.html)",
         "- **內容包含**：6 步驟圖解（點擊可放大）、正氧負氫檢驗方法、氣體體積比 2:1 與常見考點整理。"
       ]
     },
