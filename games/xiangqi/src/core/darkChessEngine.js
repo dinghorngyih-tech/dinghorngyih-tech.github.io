@@ -59,6 +59,7 @@ export function createDarkState(customRules = {}) {
     sideColors: [null, null], // 首翻定色前為 null
     noProgressMoves: 0, // 50 步和局計數
     comboFrom: null, // 若開啟連吃，記錄連續吃子的座標 { r, c }
+    positionCounts: {}, // 重複局面／長捉偵測
     winnerSide: null, // 0 | 1 | 'draw' | null
     endReason: '',
     captured: { red: [], black: [] },
@@ -72,6 +73,7 @@ export function cloneDarkState(state) {
     rules: { ...state.rules },
     sideColors: [...state.sideColors],
     comboFrom: state.comboFrom ? { ...state.comboFrom } : null,
+    positionCounts: { ...(state.positionCounts || {}) },
     captured: {
       red: state.captured.red.map((p) => ({ ...p })),
       black: state.captured.black.map((p) => ({ ...p })),
@@ -224,6 +226,32 @@ export function countRemainingByColor(state) {
   return { red, black };
 }
 
+export function getDarkPositionKey(state) {
+  const cells = [];
+  for (let r = 0; r < DARK_ROWS; r++) {
+    for (let c = 0; c < DARK_COLS; c++) {
+      const p = state.board[r][c];
+      if (!p) cells.push('.');
+      else if (!p.revealed) cells.push('?');
+      else cells.push(`${p.color[0]}${p.type[0]}${p.rank}`);
+    }
+  }
+  const combo = state.comboFrom ? `${state.comboFrom.r},${state.comboFrom.c}` : '-';
+  return `${state.turnSide}|${combo}|${cells.join(',')}`;
+}
+
+function recordDarkPositionAndCheckRepetition(state) {
+  const key = getDarkPositionKey(state);
+  const nextCount = (state.positionCounts[key] || 0) + 1;
+  state.positionCounts[key] = nextCount;
+  if (nextCount >= 3) {
+    state.winnerSide = 'draw';
+    state.endReason = '三次重複局面（長捉／來回），和局';
+    return true;
+  }
+  return false;
+}
+
 export function applyDarkAction(prevState, action) {
   const state = cloneDarkState(prevState);
   if (state.winnerSide !== null) return { state, note: '' };
@@ -233,6 +261,7 @@ export function applyDarkAction(prevState, action) {
   if (action.type === 'endCombo') {
     state.comboFrom = null;
     state.turnSide = 1 - state.turnSide;
+    recordDarkPositionAndCheckRepetition(state);
     checkDarkEnd(state);
     return { state, note: '結束連吃' };
   }
@@ -242,6 +271,7 @@ export function applyDarkAction(prevState, action) {
     if (!piece || piece.revealed) return { state: prevState, note: '' };
     piece.revealed = true;
     state.noProgressMoves = 0;
+    state.positionCounts = {};
 
     // 首翻定色
     if (state.sideColors[0] === null) {
@@ -278,6 +308,7 @@ export function applyDarkAction(prevState, action) {
         state.board[from.r][from.c] = null;
       }
       state.noProgressMoves = 0;
+      state.positionCounts = {};
       note = `吃子 (${from.r + 1},${from.c + 1})→(${to.r + 1},${to.c + 1})`;
 
       // 檢查連吃
@@ -298,6 +329,9 @@ export function applyDarkAction(prevState, action) {
     }
 
     state.turnSide = 1 - state.turnSide;
+    if (!isCapture) {
+      recordDarkPositionAndCheckRepetition(state);
+    }
     checkDarkEnd(state);
     return { state, note };
   }
@@ -306,6 +340,7 @@ export function applyDarkAction(prevState, action) {
 }
 
 function checkDarkEnd(state) {
+  if (state.winnerSide !== null) return;
   if (state.sideColors[0] !== null) {
     const counts = countRemainingByColor(state);
     const side0Color = state.sideColors[0];
