@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>四合一小遊戲合集｜數獨・化學配對・西洋棋・2048</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a class="back-link" href="../../" aria-label="返回公告板首頁">← 公告板</a>
+        <span class="brand-mark" aria-hidden="true">❖</span>
+        <div class="brand-text">
+          <h1 class="brand-title">四合一小遊戲合集</h1>
+          <p class="brand-subtitle">純靜態 ESM・本機存檔・免登入即玩</p>
+        </div>
+      </div>
+
+      <nav class="game-nav" aria-label="遊戲切換">
+        <button type="button" class="nav-btn" data-game="hub">大廳</button>
+        <button type="button" class="nav-btn" data-game="sudoku">數獨</button>
+        <button type="button" class="nav-btn" data-game="chemistry">化學配對</button>
+        <button type="button" class="nav-btn" data-game="chess">西洋棋</button>
+        <button type="button" class="nav-btn" data-game="g2048">2048</button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-theme" title="切換淺色／深色主題" aria-label="切換淺色或深色主題">深色</button>
+        <button type="button" class="icon-btn" id="btn-save-menu" title="存檔管理" aria-label="開啟存檔管理">存檔</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main">
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- 大廳檢視 -->
+    <section id="view-hub" class="view-section" aria-label="遊戲大廳">
+      <div class="hero">
+        <h2>選擇你想挑戰的小遊戲</h2>
+        <p>所有進度皆會自動儲存在瀏覽器本機，隨時回來都能接著玩。</p>
+      </div>
+      <div class="hub-grid" id="hub-grid"></div>
+      <div class="hub-stats card" id="hub-stats"></div>
+    </section>
+
+    <!-- 數獨檢視 -->
+    <section id="view-sudoku" class="view-section hidden" aria-label="數獨遊戲">
+      <div class="game-toolbar card">
+        <div class="toolbar-group">
+          <label class="field-label" for="sudoku-difficulty">難度</label>
+          <select id="sudoku-difficulty" class="control-select">
+            <option value="easy">簡單</option>
+            <option value="medium" selected>中等</option>
+            <option value="hard">困難</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="sudoku-new">新局</button>
+        </div>
+        <div class="toolbar-group stats-strip">
+          <span class="stat-pill">時間：<strong id="sudoku-time">00:00</strong></span>
+          <span class="stat-pill">錯誤：<strong id="sudoku-mistakes">0/3</strong></span>
+          <span class="stat-pill">提示：<strong id="sudoku-hints">3</strong></span>
+        </div>
+      </div>
+
+      <div class="sudoku-layout">
+        <div class="card board-card">
+          <div id="sudoku-board" class="sudoku-board" role="grid" aria-label="數獨九宮格"></div>
+          <p class="board-hint" id="sudoku-message">點選空格後，可使用鍵盤 1–9 或下方數字按鈕填入。</p>
+        </div>
+
+        <aside class="card side-panel">
+          <h3>操作面板</h3>
+          <div class="sudoku-tools">
+            <button type="button" class="btn" id="sudoku-note-toggle" aria-pressed="false">筆記模式：關</button>
+            <button type="button" class="btn" id="sudoku-erase">清除</button>
+            <button type="button" class="btn" id="sudoku-hint">提示</button>
+          </div>
+          <div class="numpad" id="sudoku-numpad" aria-label="數獨數字鍵盤"></div>
+          <div class="mini-stats">
+            <div>已完成局數：<strong id="sudoku-wins">0</strong></div>
+            <div>最佳時間：<strong id="sudoku-best">--:--</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 化學元素配對檢視 -->
+    <section id="view-chemistry" class="view-section hidden" aria-label="化學元素配對遊戲">
+      <div class="game-toolbar card">
+        <div class="toolbar-group">
+          <label class="field-label" for="chem-level">關卡</label>
+          <select id="chem-level" class="control-select">
+            <option value="6">基礎（6 對）</option>
+            <option value="8" selected>進階（8 對）</option>
+            <option value="12">挑戰（12 對）</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="chem-new">重新開始</button>
+        </div>
+        <div class="toolbar-group stats-strip">
+          <span class="stat-pill">進度：<strong id="chem-pairs">0/8</strong></span>
+          <span class="stat-pill">步數：<strong id="chem-moves">0</strong></span>
+          <span class="stat-pill">時間：<strong id="chem-time">00:00</strong></span>
+        </div>
+      </div>
+
+      <div class="chem-layout">
+        <div class="card board-card">
+          <div id="chem-board" class="chem-board" aria-label="化學元素配對牌桌"></div>
+        </div>
+        <aside class="card side-panel">
+          <h3>元素小百科</h3>
+          <div id="chem-fact" class="fact-box">
+            <p class="fact-placeholder">配對「元素符號」與對應的「中文名稱／原子序」，成功後會顯示該元素的趣味知識！</p>
+          </div>
+          <div class="mini-stats">
+            <div>累計通關：<strong id="chem-wins">0</strong></div>
+            <div>最少步數：<strong id="chem-best-moves">--</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 西洋棋檢視 -->
+    <section id="view-chess" class="view-section hidden" aria-label="西洋棋遊戲">
+      <div class="game-toolbar card">
+        <div class="toolbar-group">
+          <label class="field-label" for="chess-mode">模式</label>
+          <select id="chess-mode" class="control-select">
+            <option value="ai" selected>單人對 AI</option>
+            <option value="pvp">雙人本機對戰</option>
+          </select>
+          <label class="field-label" for="chess-difficulty">AI</label>
+          <select id="chess-difficulty" class="control-select">
+            <option value="1">入門</option>
+            <option value="2" selected>標準</option>
+            <option value="3">進階</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="chess-new">新局</button>
+        </div>
+        <div class="toolbar-group stats-strip">
+          <span class="stat-pill">回合：<strong id="chess-turn">白方</strong></span>
+          <span class="stat-pill">狀態：<strong id="chess-status">進行中</strong></span>
+        </div>
+      </div>
+
+      <div class="chess-layout">
+        <div class="card board-card">
+          <div id="chess-board" class="chess-board" role="grid" aria-label="西洋棋棋盤"></div>
+          <div class="chess-controls">
+            <button type="button" class="btn" id="chess-undo">悔棋</button>
+            <button type="button" class="btn" id="chess-flip">翻轉棋盤</button>
+          </div>
+        </div>
+
+        <aside class="card side-panel">
+          <h3>對局資訊</h3>
+          <div class="capture-box">
+            <div class="capture-label">白方吃子</div>
+            <div id="chess-captured-w" class="capture-list">無</div>
+            <div class="capture-label">黑方吃子</div>
+            <div id="chess-captured-b" class="capture-list">無</div>
+          </div>
+          <div class="move-log-wrap">
+            <div class="capture-label">棋譜紀錄</div>
+            <ol id="chess-history" class="move-log"></ol>
+          </div>
+          <div class="mini-stats">
+            <div>白方勝場：<strong id="chess-wins-w">0</strong></div>
+            <div>黑方勝場：<strong id="chess-wins-b">0</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2048 檢視 -->
+    <section id="view-g2048" class="view-section hidden" aria-label="2048 數字益智">
+      <div class="game-toolbar card">
+        <div class="toolbar-group">
+          <button type="button" class="btn btn-primary" id="g2048-new">新局</button>
+          <button type="button" class="btn" id="g2048-undo">悔棋</button>
+        </div>
+        <div class="toolbar-group stats-strip">
+          <span class="stat-pill">分數：<strong id="g2048-score">0</strong></span>
+          <span class="stat-pill">最高：<strong id="g2048-best">0</strong></span>
+          <span class="stat-pill">最大方塊：<strong id="g2048-max">0</strong></span>
+        </div>
+      </div>
+
+      <div class="g2048-layout">
+        <div class="card board-card">
+          <div class="g2048-board-wrap">
+            <div id="g2048-board" class="g2048-board" role="grid" aria-label="2048 棋盤"></div>
+          </div>
+          <p class="board-hint" id="g2048-message">使用方向鍵、WASD、觸控滑動或下方按鈕移動方塊。</p>
+        </div>
+        <aside class="card side-panel">
+          <h3>方向控制</h3>
+          <div class="dpad" aria-label="2048 方向按鈕">
+            <button type="button" class="btn dpad-up" data-dir="up" aria-label="向上">↑</button>
+            <button type="button" class="btn dpad-left" data-dir="left" aria-label="向左">←</button>
+            <button type="button" class="btn dpad-down" data-dir="down" aria-label="向下">↓</button>
+            <button type="button" class="btn dpad-right" data-dir="right" aria-label="向右">→</button>
+          </div>
+          <div class="mini-stats">
+            <div>遊玩局數：<strong id="g2048-plays">0</strong></div>
+            <div>達成 2048：<strong id="g2048-wins">0</strong></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- 存檔管理對話框 -->
+  <dialog id="save-dialog" class="app-dialog" aria-labelledby="save-dialog-title">
+    <div class="dialog-header">
+      <h2 id="save-dialog-title">存檔管理（Local-First）</h2>
+      <button type="button" class="icon-btn" id="btn-save-close" aria-label="關閉">關閉</button>
+    </div>
+    <div class="dialog-body">
+      <div class="save-meta" id="save-meta"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="btn-export-save">匯出 JSON 存檔</button>
+        <label class="btn" for="input-import-save">匯入 JSON 存檔</label>
+        <input type="file" id="input-import-save" class="visually-hidden" accept="application/json,.json">
+        <button type="button" class="btn btn-danger" id="btn-reset-save">重置所有存檔</button>
+      </div>
+      <p class="dialog-note">
+        本遊戲目前使用瀏覽器 <code>localStorage</code> 儲存進度，存檔結構已預留 <code>schemaVersion</code>、<code>revision</code> 與 <code>updatedAt</code> 欄位，未來可無縫升級至 Firebase Auth / Firestore。
+      </p>
+    </div>
+  </dialog>
+
+  <footer class="app-footer">
+    <p>丁丁的下半場・四合一小遊戲合集・免建置純靜態 ESM・嚴格 CSP 防護</p>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
