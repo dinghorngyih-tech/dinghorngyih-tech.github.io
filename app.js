@@ -242,6 +242,19 @@ function createCard(item) {
   return btn;
 }
 
+function isGameAnnouncement(item) {
+  if (!item) return false;
+  if (item.category === "作品分享" || item.category === "遊戲") return true;
+  if (Array.isArray(item.tags) && item.tags.some((t) => /遊戲|新接龍/.test(t))) return true;
+  return /遊戲|新接龍/.test(item.title || "");
+}
+
+function getPublishTimeMs(item) {
+  if (typeof item.createdAtMs === "number") return item.createdAtMs;
+  const parsed = Date.parse(item.publishedAt || item.date || "");
+  return Number.isNaN(parsed) ? 0 : parsed;
+}
+
 function getFilteredAnnouncements() {
   const q = state.searchQuery.trim().toLowerCase();
   return getAllAnnouncements()
@@ -263,7 +276,18 @@ function getFilteredAnnouncements() {
         .toLowerCase();
       return haystack.includes(q);
     })
-    .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    .sort((a, b) => {
+      // 1. 專屬加密公告排在公開公告之後
+      const privDiff = Number(Boolean(a.isPrivate)) - Number(Boolean(b.isPrivate));
+      if (privDiff !== 0) return privDiff;
+      // 2. 優先將遊戲排前面
+      const gameDiff = Number(isGameAnnouncement(b)) - Number(isGameAnnouncement(a));
+      if (gameDiff !== 0) return gameDiff;
+      // 3. 依照發布時間，越晚發布排越前面
+      const timeDiff = getPublishTimeMs(b) - getPublishTimeMs(a);
+      if (timeDiff !== 0) return timeDiff;
+      return (b.date || "").localeCompare(a.date || "");
+    });
 }
 
 function renderBoard() {
@@ -584,10 +608,12 @@ onAuthStateChanged(auth, (user) => {
       const dateStr = data.createdAt?.toDate
         ? data.createdAt.toDate().toISOString().slice(0, 10)
         : new Date().toISOString().slice(0, 10);
+      const createdAtMs = data.createdAt?.toMillis ? data.createdAt.toMillis() : Date.now();
       return {
         id: `priv-${d.id}`,
         firestoreId: d.id,
         isPrivate: true,
+        createdAtMs,
         title: data.title || "專屬公告",
         category: data.category || "重要通知",
         pinned: Boolean(data.pinned),

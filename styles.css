@@ -254,9 +254,9 @@ body {
 .main-content .admin-toolbar { order: 3; }
 .main-content .status-bar { order: 4; }
 .main-content #countdown-section { order: 5; }
-.main-content #locked-section { order: 6; }
-.main-content #pinned-section { order: 7; }
-.main-content #regular-section { order: 8; }
+.main-content #pinned-section { order: 6; }
+.main-content #regular-section { order: 7; }
+.main-content #locked-section { order: 8; }
 .main-content #empty-state,
 .main-content #error-state { order: 9; }
 
