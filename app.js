@@ -714,44 +714,50 @@ function renderCountdowns() {
         </div>
         <div class="calendar-tear-line" aria-hidden="true"></div>
         <div class="calendar-body">
-          <div class="calendar-event-info">
-            <div class="calendar-emoji" aria-hidden="true">${escapeHtml(top.icon || "📅")}</div>
-            <div>
-              <h3 class="calendar-event-title">${escapeHtml(top.title)}</h3>
+          <div class="calendar-main-row${rest.length === 0 ? " no-right" : ""}">
+            <div class="calendar-left">
+              <div class="calendar-event-info">
+                <div class="calendar-emoji" aria-hidden="true">${escapeHtml(top.icon || "📅")}</div>
+                <div>
+                  <h3 class="calendar-event-title">${escapeHtml(top.title)}</h3>
+                </div>
+              </div>
+              <div class="flip-digits" aria-label="剩餘時間">
+                <div class="flip-unit">
+                  <div class="flip-box">${topParts.days}</div>
+                  <span class="flip-label">天</span>
+                </div>
+                <div class="flip-unit">
+                  <div class="flip-box">${topParts.hours}</div>
+                  <span class="flip-label">時</span>
+                </div>
+                <div class="flip-unit">
+                  <div class="flip-box">${topParts.mins}</div>
+                  <span class="flip-label">分</span>
+                </div>
+              </div>
             </div>
-          </div>
-          <div class="flip-digits" aria-label="剩餘時間">
-            <div class="flip-unit">
-              <div class="flip-box">${topParts.days}</div>
-              <span class="flip-label">天</span>
-            </div>
-            <div class="flip-unit">
-              <div class="flip-box">${topParts.hours}</div>
-              <span class="flip-label">時</span>
-            </div>
-            <div class="flip-unit">
-              <div class="flip-box">${topParts.mins}</div>
-              <span class="flip-label">分</span>
-            </div>
+            ${
+              rest.length > 0
+                ? `<div class="calendar-right">
+                    <div class="calendar-sub-list">
+                      ${rest
+                        .map((item) => {
+                          const p = calcTimeParts(item._ts, now);
+                          return `
+                            <div class="cal-sub-row">
+                              <span class="cal-sub-left">${escapeHtml(item.icon || "📅")} ${escapeHtml(item.title)} <span class="cal-sub-date">${escapeHtml(item.dateLabel || "")}</span></span>
+                              <span class="cal-sub-time">${p.days}天 ${p.hours}時 ${p.mins}分</span>
+                            </div>
+                          `;
+                        })
+                        .join("")}
+                    </div>
+                  </div>`
+                : ""
+            }
           </div>
         </div>
-        ${
-          rest.length > 0
-            ? `<div class="calendar-sub-list">
-                ${rest
-                  .map((item) => {
-                    const p = calcTimeParts(item._ts, now);
-                    return `
-                      <div class="cal-sub-row">
-                        <span class="cal-sub-left">${escapeHtml(item.icon || "📅")} ${escapeHtml(item.title)} <span class="cal-sub-date">${escapeHtml(item.dateLabel || "")}</span></span>
-                        <span class="cal-sub-time">${p.days}天 ${p.hours}時 ${p.mins}分</span>
-                      </div>
-                    `;
-                  })
-                  .join("")}
-              </div>`
-            : ""
-        }
       </div>
     </div>
   `;
