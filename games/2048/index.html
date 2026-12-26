@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>2048｜經典數字益智</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <a class="back-link" href="../../" aria-label="返回公告板首頁">← 公告板</a>
+        <span class="brand-mark" aria-hidden="true">2K</span>
+        <div class="brand-text">
+          <h1 class="brand-title">2048</h1>
+          <p class="brand-subtitle">純靜態 ESM・本機存檔・音效與深色主題</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" title="切換音效">音效：開</button>
+        <button type="button" class="icon-btn" id="btn-theme" title="切換淺色／深色主題">深色</button>
+        <button type="button" class="icon-btn" id="btn-save-menu" title="存檔管理">存檔</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-main">
+    <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+    <section class="game-layout" aria-label="2048 遊戲區">
+      <div class="card board-card">
+        <div class="game-toolbar">
+          <div class="toolbar-row">
+            <button type="button" class="btn btn-primary toolbar-btn" id="btn-new">新局</button>
+            <button type="button" class="btn toolbar-btn" id="btn-undo">悔棋</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <span class="stat-pill">分數：<strong id="score">0</strong></span>
+            <span class="stat-pill">最高：<strong id="best-score">0</strong></span>
+          </div>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="2048 四乘四棋盤"></div>
+          <div id="board-overlay" class="board-overlay hidden" aria-live="polite">
+            <div class="overlay-card">
+              <p class="overlay-title" id="overlay-title"></p>
+              <div class="overlay-actions">
+                <button type="button" class="btn btn-primary" id="btn-keep-playing">繼續挑戰</button>
+                <button type="button" class="btn" id="btn-overlay-new">重新開始</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bottom-bar">
+          <p class="board-hint">使用方向鍵、WASD、觸控滑動或方向按鈕合併相同數字。</p>
+          <div class="dpad" aria-label="方向控制按鈕">
+            <button type="button" class="btn dpad-up" data-dir="up" aria-label="向上">↑</button>
+            <button type="button" class="btn dpad-left" data-dir="left" aria-label="向左">←</button>
+            <button type="button" class="btn dpad-down" data-dir="down" aria-label="向下">↓</button>
+            <button type="button" class="btn dpad-right" data-dir="right" aria-label="向右">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="save-dialog" class="app-dialog" aria-labelledby="save-dialog-title">
+    <div class="dialog-header">
+      <h2 id="save-dialog-title">存檔管理（Local-First）</h2>
+      <button type="button" class="icon-btn" id="btn-save-close" aria-label="關閉">關閉</button>
+    </div>
+    <div class="dialog-body">
+      <div class="save-meta" id="save-meta"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-primary" id="btn-export-save">匯出 JSON 存檔</button>
+        <label class="btn" for="input-import-save">匯入 JSON 存檔</label>
+        <input type="file" id="input-import-save" class="visually-hidden" accept="application/json,.json">
+        <button type="button" class="btn btn-danger" id="btn-reset-save">重置存檔</button>
+      </div>
+      <p class="dialog-note">
+        本遊戲目前使用瀏覽器 <code>localStorage</code> 儲存盤面、分數與偏好設定，並預留 <code>schemaVersion</code>、<code>revision</code> 與 <code>updatedAt</code>，未來可無縫升級至 Firebase Auth / Firestore。
+      </p>
+    </div>
+  </dialog>
+
+  <footer class="app-footer">
+    <p>丁丁的下半場・2048 數字益智・免建置純靜態 ESM</p>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
