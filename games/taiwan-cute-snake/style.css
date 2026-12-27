@@ -778,40 +778,69 @@ button, input {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  padding: 0 2px;
 }
 
 .dpad {
+  width: 100%;
+  max-width: 360px;
   display: grid;
-  grid-template-columns: repeat(3, 56px);
-  grid-template-rows: repeat(3, 44px);
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, clamp(52px, 8.2dvh, 72px));
+  gap: 8px;
   touch-action: none;
 }
 
 .dpad button {
-  border: 2px solid #ecd5bf;
-  background: rgba(255, 255, 255, 0.94);
-  border-radius: 14px;
-  font-size: 20px;
+  border: 2.5px solid #e8cdb4;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 18px;
+  font-size: clamp(22px, 4.5vw, 28px);
   font-weight: 800;
   color: var(--text);
-  box-shadow: 0 4px 0 #e6ccb3;
+  box-shadow: 0 5px 0 #e2c4a8;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   touch-action: manipulation;
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
 }
 
 .dpad button:active, .dpad button.pressed {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 #e6ccb3;
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #e2c4a8;
   background: #fff0e2;
 }
 
 .dpad .up { grid-column: 2; grid-row: 1; }
 .dpad .left { grid-column: 1; grid-row: 2; }
+.dpad .center {
+  grid-column: 2;
+  grid-row: 2;
+  font-size: clamp(20px, 4.2vw, 26px);
+  background: #fff4e6;
+  border-color: #f0caa4;
+  color: #7c4d2d;
+}
+.dpad .center.start-ready {
+  background: linear-gradient(135deg, #ff8c5a, #ff6745);
+  border-color: #e85d38;
+  color: #fff;
+  box-shadow: 0 5px 0 #cc4a27;
+  animation: centerPulse 1.1s ease-in-out infinite;
+}
+.dpad .center.is-paused {
+  background: linear-gradient(135deg, #43c295, #2b9d74);
+  border-color: #218560;
+  color: #fff;
+  box-shadow: 0 5px 0 #1c6b4e;
+}
+@keyframes centerPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.045); }
+}
 .dpad .right { grid-column: 3; grid-row: 2; }
 .dpad .down { grid-column: 2; grid-row: 3; }
 
@@ -819,13 +848,23 @@ button, input {
   font-size: 11px;
   color: var(--muted);
   font-weight: 600;
+  text-align: center;
 }
 
 @media (min-width: 760px) {
   .dpad {
-    grid-template-columns: repeat(3, 48px);
-    grid-template-rows: repeat(3, 38px);
-    opacity: 0.88;
+    max-width: 240px;
+    grid-template-rows: repeat(3, 46px);
+    gap: 6px;
+    opacity: 0.92;
+  }
+  .dpad button {
+    border-radius: 14px;
+    font-size: 20px;
+    box-shadow: 0 4px 0 #e2c4a8;
+  }
+  .dpad .center {
+    font-size: 18px;
   }
 }
 

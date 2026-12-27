@@ -1204,6 +1204,19 @@ function renderGame(now) {
     });
   }
 
+  if (gameState === 'ready') {
+    const side = cellSize * gridCount;
+    gCtx.save();
+    gCtx.fillStyle = 'rgba(61, 44, 36, 0.34)';
+    gCtx.fillRect(0, 0, side, side);
+    gCtx.fillStyle = '#fff';
+    gCtx.font = `900 ${Math.max(16, Math.floor(side * 0.068))}px sans-serif`;
+    gCtx.textAlign = 'center';
+    gCtx.textBaseline = 'middle';
+    gCtx.fillText('準備好就按中間 ▶ 開始！', side / 2, side / 2);
+    gCtx.restore();
+  }
+
   for (let i = floatingTexts.length - 1; i >= 0; i--) {
     const ft = floatingTexts[i];
     ft.y -= 0.7;
@@ -1243,6 +1256,47 @@ function gameLoop(ts) {
 
   renderGame(now);
   if (gameState !== 'idle') rafId = requestAnimationFrame(gameLoop);
+}
+
+function updateCenterButton() {
+  const btn = document.getElementById('dpadCenterBtn');
+  const hint = document.getElementById('controlHint');
+  const pauseBtn = document.getElementById('hudPauseBtn');
+  btn.classList.remove('start-ready', 'is-paused');
+  if (gameState === 'ready') {
+    btn.textContent = '▶';
+    btn.setAttribute('aria-label', '開始遊戲');
+    btn.classList.add('start-ready');
+    pauseBtn.textContent = '▶️';
+    hint.textContent = '按十字中間 ▶ 開始遊戲！';
+  } else if (gameState === 'playing') {
+    btn.textContent = '⏸';
+    btn.setAttribute('aria-label', '暫停遊戲');
+    pauseBtn.textContent = '⏸️';
+    hint.textContent = '按中間 ⏸ 暫停 ｜ 手機：滑動或按鍵 ｜ 電腦：方向鍵 / WASD';
+  } else if (gameState === 'paused') {
+    btn.textContent = '▶';
+    btn.setAttribute('aria-label', '繼續遊戲');
+    btn.classList.add('is-paused');
+    pauseBtn.textContent = '▶️';
+    hint.textContent = '已暫停，按中間 ▶ 繼續遊戲';
+  } else {
+    btn.textContent = '⏸';
+    btn.setAttribute('aria-label', '遊戲結束');
+    pauseBtn.textContent = '⏸️';
+  }
+}
+
+function handleCenterAction() {
+  if (gameState === 'ready') {
+    gameState = 'playing';
+    lastFrameAt = 0;
+    SFX.click();
+    triggerHaptic(22, false);
+    updateCenterButton();
+  } else if (gameState === 'playing' || gameState === 'paused') {
+    togglePause();
+  }
 }
 
 function startGame() {
@@ -1286,9 +1340,10 @@ function startGame() {
   document.getElementById('pauseOverlay').classList.remove('show');
   document.getElementById('resultModal').classList.remove('show');
 
-  gameState = 'playing';
+  gameState = 'ready';
   resizeGameCanvas();
   updateHUD();
+  updateCenterButton();
   if (rafId) cancelAnimationFrame(rafId);
   rafId = requestAnimationFrame(gameLoop);
 }
@@ -1306,6 +1361,7 @@ function gameOver() {
   SFX.crash();
   triggerHaptic(140, true);
   updateHUD();
+  updateCenterButton();
 
   const runTitle = buildRunTitle();
   const entry = {
@@ -1377,6 +1433,10 @@ function exitToSetup() {
 }
 
 function togglePause() {
+  if (gameState === 'ready') {
+    handleCenterAction();
+    return;
+  }
   if (gameState === 'playing') {
     gameState = 'paused';
     document.getElementById('pauseOverlay').classList.add('show');
@@ -1385,6 +1445,7 @@ function togglePause() {
     lastFrameAt = 0;
     document.getElementById('pauseOverlay').classList.remove('show');
   }
+  updateCenterButton();
 }
 
 function queueDirection(d) {
@@ -1396,14 +1457,18 @@ function queueDirection(d) {
 
 // Inputs
 window.addEventListener('keydown', (e) => {
-  if (gameState !== 'playing' && gameState !== 'paused') return;
+  if (gameState !== 'ready' && gameState !== 'playing' && gameState !== 'paused') return;
   const k = e.key.toLowerCase();
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+  if (k === ' ' || k === 'p' || (gameState === 'ready' && k === 'enter')) {
+    handleCenterAction();
+    return;
+  }
+  if (gameState !== 'playing') return;
   if (k === 'arrowup' || k === 'w') queueDirection('up');
   else if (k === 'arrowdown' || k === 's') queueDirection('down');
   else if (k === 'arrowleft' || k === 'a') queueDirection('left');
   else if (k === 'arrowright' || k === 'd') queueDirection('right');
-  else if (k === ' ' || k === 'p') togglePause();
 });
 
 let touchStartX = 0;
@@ -1431,7 +1496,7 @@ gameScreen.addEventListener('touchmove', (e) => {
 
 gameScreen.addEventListener('touchend', () => { touchActive = false; });
 
-document.querySelectorAll('#dpad button').forEach((btn) => {
+document.querySelectorAll('#dpad button[data-dir]').forEach((btn) => {
   const d = btn.dataset.dir;
   const handler = (e) => {
     e.preventDefault();
@@ -1441,6 +1506,11 @@ document.querySelectorAll('#dpad button').forEach((btn) => {
   };
   btn.addEventListener('touchstart', handler, { passive: false });
   btn.addEventListener('mousedown', handler);
+});
+
+document.getElementById('dpadCenterBtn').addEventListener('click', (e) => {
+  e.preventDefault();
+  handleCenterAction();
 });
 
 // UI bindings
