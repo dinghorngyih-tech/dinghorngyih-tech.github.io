@@ -1045,6 +1045,7 @@ function updateHUD(now = Date.now()) {
     txt.textContent = '連續進食累積 Combo x5 啟動狂熱模式！';
   }
   document.getElementById('hudSoundBtn').textContent = settings.sound ? '🔊' : '🔇';
+  updateSpeedButton();
 }
 
 function addFloatingText(gridX, gridY, text, color = '#ff6b35') {
@@ -1258,32 +1259,42 @@ function gameLoop(ts) {
   if (gameState !== 'idle') rafId = requestAnimationFrame(gameLoop);
 }
 
+function updateSpeedButton() {
+  const btn = document.getElementById('hudSpeedBtn');
+  if (!btn) return;
+  if (settings.speed === 'fast') {
+    btn.textContent = '⚡ 快';
+    btn.classList.add('is-fast');
+  } else if (settings.speed === 'medium') {
+    btn.textContent = '🐇 中';
+    btn.classList.remove('is-fast');
+  } else {
+    btn.textContent = '🐢 慢';
+    btn.classList.remove('is-fast');
+  }
+}
+
 function updateCenterButton() {
   const btn = document.getElementById('dpadCenterBtn');
   const hint = document.getElementById('controlHint');
-  const pauseBtn = document.getElementById('hudPauseBtn');
   btn.classList.remove('start-ready', 'is-paused');
   if (gameState === 'ready') {
     btn.textContent = '▶';
     btn.setAttribute('aria-label', '開始遊戲');
     btn.classList.add('start-ready');
-    pauseBtn.textContent = '▶️';
     hint.textContent = '按十字中間 ▶ 開始遊戲！';
   } else if (gameState === 'playing') {
     btn.textContent = '⏸';
     btn.setAttribute('aria-label', '暫停遊戲');
-    pauseBtn.textContent = '⏸️';
     hint.textContent = '按中間 ⏸ 暫停 ｜ 手機：滑動或按鍵 ｜ 電腦：方向鍵 / WASD';
   } else if (gameState === 'paused') {
     btn.textContent = '▶';
     btn.setAttribute('aria-label', '繼續遊戲');
     btn.classList.add('is-paused');
-    pauseBtn.textContent = '▶️';
     hint.textContent = '已暫停，按中間 ▶ 繼續遊戲';
   } else {
     btn.textContent = '⏸';
     btn.setAttribute('aria-label', '遊戲結束');
-    pauseBtn.textContent = '⏸️';
   }
 }
 
@@ -1552,7 +1563,13 @@ document.getElementById('hudSoundBtn').addEventListener('click', () => {
   updateHUD();
   if (settings.sound) SFX.click();
 });
-document.getElementById('hudPauseBtn').addEventListener('click', togglePause);
+document.getElementById('hudSpeedBtn').addEventListener('click', () => {
+  settings.speed = settings.speed === 'fast' ? 'slow' : 'fast';
+  storage.scheduleSave();
+  updateSpeedButton();
+  SFX.click();
+  showToast(settings.speed === 'fast' ? '⚡ 已切換為快速模式' : '🐢 已切換為慢速模式');
+});
 document.getElementById('resumeBtn').addEventListener('click', togglePause);
 document.getElementById('hudBackBtn').addEventListener('click', exitToSetup);
 document.getElementById('pauseBackBtn').addEventListener('click', exitToSetup);
