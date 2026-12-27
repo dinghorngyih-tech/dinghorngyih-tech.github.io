@@ -41,6 +41,7 @@ const tabDark = document.getElementById('tabDark');
 const tabXiangqi = document.getElementById('tabXiangqi');
 const tabPuzzle = document.getElementById('tabPuzzle');
 const setupPanel = document.getElementById('setupPanel');
+const setupSummaryText = document.getElementById('setupSummaryText');
 const puzzlePanel = document.getElementById('puzzlePanel');
 const puzzleListEl = document.getElementById('puzzleList');
 const puzzleHintBtn = document.getElementById('puzzleHintBtn');
@@ -716,7 +717,17 @@ copyNotationBtn.addEventListener('click', async () => {
 // ========================
 // 畫面渲染
 // ========================
+function updateSetupSummary() {
+  const isPvp = playTypeSelect.value === PLAY_TYPES.PVP;
+  const modeTxt = isPvp ? '雙人模擬' : '單人 AI';
+  const detailTxt = isPvp
+    ? `${Math.round((Number(totalTimeSelect.value) || 600) / 60)}分 / ${stepTimeSelect.value}秒`
+    : aiLevelSelect.options[aiLevelSelect.selectedIndex].text;
+  setupSummaryText.textContent = `⚙️ 對戰設定：${modeTxt}・${detailTxt}`;
+}
+
 function renderAll() {
+  updateSetupSummary();
   const displayRecord = reviewMode ? historyRecords[reviewIndex] : null;
   const viewState = displayRecord ? displayRecord.stateSnapshot : gameState;
   const viewLastMove = displayRecord ? displayRecord.lastMove : lastMove;
