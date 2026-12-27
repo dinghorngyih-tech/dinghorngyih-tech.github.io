@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <title>台灣萌寵貪食蛇｜夜市探險與生態圖鑑</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="setupScreen" class="app">
+    <nav class="top-nav">
+      <a class="back-link" href="../../">← 公告板</a>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-badge">🇹🇼 台灣生態 × 夜市小吃 × 萌寵養成</div>
+      <h1>台灣萌寵貪食蛇</h1>
+      <p>挑選你的專屬小蛇與夜市美食，開局後設定自動隱藏，暢玩無干擾！</p>
+    </header>
+
+    <!-- 即時預覽 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">✨ 即時造型預覽</span>
+        <span class="section-sub" id="previewStats">已解鎖配件 0 / 5</span>
+      </div>
+      <div class="preview-row">
+        <canvas id="previewCanvas" width="304" height="152"></canvas>
+        <div class="preview-info">
+          <div class="name" id="previewName">青竹絲 · 抹茶綠小蛇</div>
+          <div class="meta" id="previewMeta">桌布：清新草地 ｜ 食物：台灣夜市小吃 ｜ 簡單・慢速</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 一鍵預設與自訂範例 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">⚡ 一鍵預設組合與我的範例</span>
+        <span class="section-sub">自動記住上次設定</span>
+      </div>
+      <div class="preset-grid" id="builtinPresets"></div>
+      <div class="custom-preset-bar">
+        <input type="text" id="presetNameInput" maxlength="16" placeholder="輸入自訂範例名稱（例：我的夜行雨傘節）" />
+        <button class="btn btn-secondary btn-sm" id="savePresetBtn" type="button">💾 儲存為我的範例</button>
+      </div>
+      <div class="saved-list" id="savedPresetsList"></div>
+    </section>
+
+    <!-- 蛇頭顏色與解鎖配件 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">🎨 Q版蛇頭顏色與配件</span>
+        <span class="section-sub">達成成就永久解鎖頭飾</span>
+      </div>
+      <div class="setting-block block-gap">
+        <label class="block-label">蛇頭顏色</label>
+        <div class="color-row" id="headColorRow"></div>
+      </div>
+      <div class="setting-block">
+        <label class="block-label">頭頂配件</label>
+        <div class="chip-group" id="accessoryRow"></div>
+      </div>
+    </section>
+
+    <!-- 蛇身花紋與台灣蛇種圖鑑 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">🐍 蛇身花紋與台灣蛇種圖鑑</span>
+        <button class="btn btn-accent btn-sm" id="openDexBtn" type="button">📖 翻閱全部圖鑑</button>
+      </div>
+      <div class="setting-block block-gap-sm">
+        <label class="block-label">夢幻花紋 / 漸層</label>
+        <div class="chip-group" id="fancyPatternRow"></div>
+      </div>
+      <div class="setting-block">
+        <label class="block-label">台灣常見蛇種 Q 版花紋（<span id="twProgress">已遊玩 0/5</span>）</label>
+        <div class="chip-group" id="twPatternRow"></div>
+      </div>
+      <div class="dex-card" id="inlineDexCard"></div>
+    </section>
+
+    <!-- 桌布與食物主題 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">🖼️ 桌布畫風與食物主題</span>
+        <span class="section-sub">吃到食物會飄出 +分數</span>
+      </div>
+      <div class="setting-block block-gap">
+        <label class="block-label">遊戲桌布畫風</label>
+        <div class="chip-group" id="bgThemeRow"></div>
+      </div>
+      <div class="setting-block">
+        <label class="block-label">食物主題（含差異化分數）</label>
+        <div class="chip-group" id="foodThemeRow"></div>
+        <div id="foodLegend" class="section-sub legend-gap"></div>
+      </div>
+    </section>
+
+    <!-- 難度、速度與開關 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">⚙️ 難度、速度與回饋開關</span>
+      </div>
+      <div class="settings-grid">
+        <div>
+          <div class="setting-block block-gap">
+            <label class="block-label">遊戲難度</label>
+            <div class="chip-group" id="difficultyRow"></div>
+          </div>
+          <div class="setting-block">
+            <label class="block-label">移動速度</label>
+            <div class="chip-group" id="speedRow"></div>
+          </div>
+        </div>
+        <div class="toggle-list">
+          <div class="toggle-item">
+            <div>
+              <div class="t-info">🧱 障礙物方塊</div>
+              <div class="t-desc">隨機生成石頭方塊增加挑戰</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleObstacles" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <div>
+              <div class="t-info">🔊 合成音效回饋</div>
+              <div class="t-desc">Web Audio API 可愛音效</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleSound" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="toggle-item">
+            <div>
+              <div class="t-info">📳 震動微晃回饋</div>
+              <div class="t-desc">手機震動＋電腦畫面微震</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="toggleVibrate" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 成就一覽 -->
+    <section class="card">
+      <div class="section-title">
+        <span class="label">🏅 成就徽章進度</span>
+        <span class="section-sub" id="nightMarketCounter">夜市小吃累計：0 / 50</span>
+      </div>
+      <div class="ach-mini" id="achMiniGrid"></div>
+    </section>
+
+    <div class="start-cta">
+      <button class="btn btn-primary" id="startGameBtn" type="button">🚀 開始遊戲</button>
+    </div>
+  </div>
+
+  <!-- 遊玩畫面（極簡清爽） -->
+  <div id="gameScreen" aria-hidden="true">
+    <div class="game-hud">
+      <div class="hud-top">
+        <div class="hud-stats">
+          <div class="stat-pill">分數 <span id="hudScore">0</span></div>
+          <div class="stat-pill" id="hudComboPill">Combo <span id="hudCombo">x1</span></div>
+          <div class="stat-pill" id="hudLengthPill">長度 <span id="hudLength">4</span></div>
+        </div>
+        <div class="hud-actions">
+          <button class="icon-btn" id="hudSoundBtn" title="切換音效" type="button">🔇</button>
+          <button class="icon-btn" id="hudPauseBtn" title="暫停 / 繼續" type="button">⏸️</button>
+          <button class="icon-btn" id="hudBackBtn" title="返回設定" type="button">⚙️</button>
+        </div>
+      </div>
+      <div class="combo-bar-wrap">
+        <div class="combo-bar-fill" id="comboBarFill"></div>
+        <div class="combo-bar-text" id="comboBarText">連續進食累積 Combo x5 啟動狂熱模式！</div>
+      </div>
+    </div>
+
+    <div class="canvas-stage" id="canvasStage">
+      <div class="canvas-frame" id="canvasFrame">
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div class="pause-overlay" id="pauseOverlay">
+          <h3>遊戲已暫停</h3>
+          <button class="btn btn-primary" id="resumeBtn" type="button">▶️ 繼續遊戲</button>
+          <button class="btn btn-secondary" id="pauseBackBtn" type="button">⚙️ 回設定面板</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls-wrap">
+      <div class="dpad" id="dpad">
+        <button class="up" data-dir="up" type="button" aria-label="向上">▲</button>
+        <button class="left" data-dir="left" type="button" aria-label="向左">◀</button>
+        <button class="down" data-dir="down" type="button" aria-label="向下">▼</button>
+        <button class="right" data-dir="right" type="button" aria-label="向右">▶</button>
+      </div>
+      <div class="control-hint">電腦：方向鍵 / WASD ｜ 手機：全螢幕滑動或虛擬按鍵</div>
+    </div>
+  </div>
+
+  <!-- 台灣蛇種完整圖鑑彈窗 -->
+  <div class="modal-backdrop" id="dexModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>📖 台灣蛇種生態圖鑑</h2>
+        <button class="icon-btn" id="closeDexBtn" type="button">✕</button>
+      </div>
+      <div class="dex-tabs" id="dexTabs"></div>
+      <div class="dex-full-card" id="dexFullCard"></div>
+      <div class="modal-actions">
+        <button class="btn btn-accent" id="equipDexSnakeBtn" type="button">套用這款花紋</button>
+        <button class="btn btn-secondary" id="closeDexBtn2" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 結算戰績卡彈窗 -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>🏁 生態探險戰績卡</h2>
+        <button class="icon-btn" id="closeResultBtn" type="button">✕</button>
+      </div>
+      <div class="title-banner">
+        <div class="label">本局限定稱號</div>
+        <div class="val" id="resTitle">夜市珍奶青竹絲</div>
+      </div>
+      <div class="result-stats">
+        <div class="r-box">
+          <div class="num" id="resScore">0</div>
+          <div class="lbl">本局總分</div>
+        </div>
+        <div class="r-box">
+          <div class="num" id="resMaxCombo">x1</div>
+          <div class="lbl">最高連擊</div>
+        </div>
+        <div class="r-box">
+          <div class="num" id="resFoodCount">0</div>
+          <div class="lbl">吃掉食物</div>
+        </div>
+      </div>
+      <div class="new-ach-box" id="resNewAchBox">
+        <h4>🎉 本局新解鎖成就與配件！</h4>
+        <div id="resNewAchList" class="new-ach-list"></div>
+      </div>
+      <div class="lb-heading">🏆 歷史 Top 5 排行榜</div>
+      <div class="lb-list" id="leaderboardList"></div>
+      <div class="modal-actions">
+        <button class="btn btn-accent" id="copyShareBtn" type="button">📋 一鍵複製戰績分享文</button>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" id="playAgainBtn" type="button">🔄 再玩一次</button>
+        <button class="btn btn-secondary" id="backToSetupBtn" type="button">⚙️ 回設定畫面</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">已複製！</div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
