@@ -1598,4 +1598,20 @@ window.addEventListener('resize', () => {
   if (gameState !== 'idle') resizeGameCanvas();
 });
 
+// Detect LINE in-app browser and offer official openExternalBrowser=1 jump
+(function initLineNotice() {
+  const isLine = /Line\//i.test(navigator.userAgent || '');
+  const params = new URLSearchParams(window.location.search);
+  if (!isLine || params.get('openExternalBrowser') === '1') return;
+  const banner = document.getElementById('lineBanner');
+  const btn = document.getElementById('openExternalBtn');
+  if (!banner || !btn) return;
+  banner.classList.remove('hidden');
+  btn.addEventListener('click', () => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('openExternalBrowser', '1');
+    window.location.href = url.toString();
+  });
+})();
+
 renderSetupUI();

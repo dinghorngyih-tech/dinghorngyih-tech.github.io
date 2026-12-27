@@ -5,13 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>台灣萌寵貪食蛇｜夜市探險與生態圖鑑</title>
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="stylesheet" href="./style.css?v=20261227b" />
 </head>
 <body>
   <div id="setupScreen" class="app">
     <nav class="top-nav">
       <a class="back-link" href="../../">← 公告板</a>
     </nav>
+
+    <div class="line-banner hidden" id="lineBanner">
+      <span>偵測到 LINE 內建瀏覽器，改用外部瀏覽器操作更順暢、存檔更穩喔！</span>
+      <button class="btn btn-primary btn-sm" id="openExternalBtn" type="button">用瀏覽器開啟</button>
+    </div>
 
     <header class="hero">
       <div class="hero-badge">🇹🇼 台灣生態 × 夜市小吃 × 萌寵養成</div>
@@ -40,9 +45,22 @@
         <span class="label">⚡ 一鍵預設組合與我的範例</span>
         <span class="section-sub">自動記住上次設定</span>
       </div>
-      <div class="preset-grid" id="builtinPresets"></div>
+      <div class="preset-grid" id="builtinPresets">
+        <button class="preset-btn" type="button" data-preset="beginner">
+          <div class="p-title">🌱 新手休閒組合</div>
+          <div class="p-desc">青竹絲・草地・夜市・簡單慢速</div>
+        </button>
+        <button class="preset-btn" type="button" data-preset="nighttour">
+          <div class="p-title">🏮 台灣夜市巡禮</div>
+          <div class="p-desc">百步蛇・木紋桌・夜市・普通中速</div>
+        </button>
+        <button class="preset-btn" type="button" data-preset="dunechallenge">
+          <div class="p-title">🏜️ 極速沙丘挑戰</div>
+          <div class="p-desc">龜殼花・沙丘・障礙開・困難快速</div>
+        </button>
+      </div>
       <div class="custom-preset-bar">
-        <input type="text" id="presetNameInput" maxlength="16" placeholder="輸入自訂範例名稱（例：我的夜行雨傘節）" />
+        <input type="text" id="presetNameInput" maxlength="16" placeholder="輸入自訂範例名稱" />
         <button class="btn btn-secondary btn-sm" id="savePresetBtn" type="button">💾 儲存為我的範例</button>
       </div>
       <div class="saved-list" id="savedPresetsList"></div>
@@ -266,6 +284,6 @@
 
   <div class="toast" id="toast">已複製！</div>
 
-  <script type="module" src="./src/app.js"></script>
+  <script type="module" src="./src/app.js?v=20261227b"></script>
 </body>
 </html>
